@@ -1,6 +1,6 @@
 {
   "appId": "ng.corpslodge.finder",
-  "appName": "Corps Lodge Finder",
+  "appName": "NYSC LODGE FINDER",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": { "androidScheme": "https" }

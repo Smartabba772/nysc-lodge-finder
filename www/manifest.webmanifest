@@ -1,12 +1,12 @@
 {
-  "name": "Corps Lodge Finder",
-  "short_name": "Lodge Finder",
-  "description": "Find corps lodges near your place of assignment.",
+  "name": "NYSC LODGE FINDER",
+  "short_name": "NYSC LODGE",
+  "description": "Find verified corps lodges near your place of assignment.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#faf8f3",
-  "theme_color": "#14774f",
+  "background_color": "#f5f7f4",
+  "theme_color": "#126b49",
   "icons": [
     {"src":"icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
   ]
