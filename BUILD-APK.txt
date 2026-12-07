@@ -1,0 +1,5 @@
+CORPS LODGE FINDER — ANDROID APK SOURCE
+
+Android wrapper uses Capacitor. App ID: ng.corpslodge.finder.
+Build: npm install; npx cap add android; npx cap sync android; cd android && ./gradlew assembleDebug.
+The supplied app validates call-up-number format locally; it does not authenticate against NYSC. Lodge records remain on the device unless a shared backend is connected. This is a debug APK; production use requires authorised NYSC integration and a signed release.
