@@ -1,0 +1,12 @@
+{
+  "name": "corps-lodge-finder-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android wrapper for Corps Lodge Finder",
+  "scripts": { "android:sync": "cap sync android" },
+  "dependencies": {
+    "@capacitor/android": "latest",
+    "@capacitor/core": "latest"
+  },
+  "devDependencies": { "@capacitor/cli": "latest" }
+}
