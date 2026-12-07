@@ -1,0 +1,1 @@
+Corps Lodge Finder web application assets. The app is bundled locally into the Android application using Capacitor.
