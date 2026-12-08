@@ -16,6 +16,11 @@ jobs:
     steps:
       - name: Checkout original application
         uses: actions/checkout@v4
+      - name: Add NYSC emblem app icon
+        run: |
+          mkdir -p www/icons assets
+          curl -L --fail --silent --show-error 'https://images.seeklogo.com/logo-png/45/1/nysc-logo-png_seeklogo-457178.png?v=638686979370000000' -o www/icons/icon.png
+          cp www/icons/icon.png assets/icon.png
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -25,16 +30,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Install SVG renderer
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y librsvg2-bin
       - name: Install dependencies
         run: npm install
       - name: Generate Android launcher icon from app logo
         run: |
-          mkdir -p assets
-          rsvg-convert -w 1024 -h 1024 www/icons/icon.svg > assets/icon.png
+          test -s assets/icon.png
           npx --yes @capacitor/assets generate --android
       - name: Generate Android project
         run: npx cap add android
