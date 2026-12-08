@@ -1,30 +1,554 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#126b49"><title>NYSC LODGE FINDER</title><link rel="manifest" href="manifest.webmanifest"><style>
-:root{--g:#126b49;--gold:#e4b84b;--ink:#17251f;--muted:#64736b;--paper:#f5f7f4;--line:#e1e8e2}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}header{background:linear-gradient(135deg,#0d563b,#17835b);color:white;padding:22px 18px 25px;border-radius:0 0 24px 24px}header .brand{display:flex;align-items:center;gap:11px}.mark{width:44px;height:44px;border:2px solid var(--gold);border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:900;color:var(--gold)}h1{font-size:21px;margin:0}header p{margin:5px 0 0;color:#d9eee3;font-size:13px}.wrap{max-width:760px;margin:auto;padding:16px}.search{display:flex;gap:8px;margin-top:-7px;background:white;padding:10px;border-radius:15px;box-shadow:0 6px 22px #183c2b12}.search input{flex:1;border:0;outline:0;font-size:15px;min-width:0}.btn{border:0;border-radius:11px;background:var(--g);color:white;padding:12px 15px;font-weight:700;cursor:pointer}.btn.gold{background:var(--gold);color:#243126}.btn.ghost{background:#e8f1eb;color:var(--g)}.filters{display:flex;gap:8px;overflow:auto;padding:14px 0}.filters button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:99px;padding:8px 13px;color:#3f5148}.filters button.active{background:#e2f0e7;border-color:#b9d7c3;color:var(--g);font-weight:700}.section{display:flex;align-items:center;justify-content:space-between;margin:12px 0}.section h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}.cards{display:grid;gap:11px}.lodge{background:white;border:1px solid var(--line);border-radius:16px;padding:15px}.lodge h3{margin:0 0 5px;font-size:16px}.tag{display:inline-block;background:#edf5ef;color:#176444;border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700;margin:0 5px 8px 0}.meta{color:#53635a;font-size:13px;line-height:1.6}.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.actions a{color:var(--g);font-weight:700;text-decoration:none;font-size:13px}.empty{padding:28px 14px;text-align:center;background:white;border:1px dashed #cbd8ce;border-radius:16px;color:var(--muted)}nav{position:sticky;bottom:0;background:#fffffff2;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px max(9px,env(safe-area-inset-bottom));margin-top:20px}nav button{border:0;background:none;color:#64736b;font-weight:700;font-size:12px;padding:7px}nav button.active{color:var(--g)}.panel{display:none}.panel.active{display:block}.form{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:11px}.form label{font-size:12px;font-weight:700;color:#526158}.form input,.form select,.form textarea{width:100%;padding:12px;border:1px solid #dce5dd;border-radius:10px;font:inherit;margin-top:5px;background:white}.notice{background:#fff7df;border:1px solid #f1dfaa;padding:12px;border-radius:12px;font-size:12px;color:#69551e;line-height:1.5}.small{font-size:12px}.hidden{display:none!important}
-</style></head><body>
-<header><div class="brand"><div class="mark">NL</div><div><h1>NYSC LODGE FINDER</h1><p>Find accommodation around your place of service</p></div></div></header>
-<main class="wrap">
-<section id="find" class="panel active">
-<div class="search"><input id="q" placeholder="Search town, state, area or lodge…" autocomplete="off"><button class="btn" onclick="render()">Search</button></div>
-<div class="filters" id="filters"><button class="active" data-state="All">All locations</button><button data-state="Taraba">Taraba</button><button data-state="Adamawa">Adamawa</button><button data-state="Benue">Benue</button><button data-state="Kaduna">Kaduna</button><button data-state="Other">Other</button></div>
-<div class="section"><h2>Available lodges</h2><span class="muted" id="count">0 listings</span></div><div class="cards" id="cards"></div>
-</section>
-<section id="add" class="panel"><div class="section"><h2>Submit a lodge</h2></div><p class="muted">Add accommodation information for corps members. On this preview build, submissions are stored on this device only.</p>
-<form id="lodgeForm" class="form"><label>Lodge name<input name="name" required placeholder="e.g. Peace Lodge"></label><label>State<select name="state" required><option value="">Choose state</option><option>Taraba</option><option>Adamawa</option><option>Benue</option><option>Kaduna</option><option>Other</option></select></label><label>Town / LGA<input name="town" required placeholder="e.g. Jalingo"></label><label>Area / address<input name="area" required placeholder="Street, area or landmark"></label><label>Monthly rent (₦)<input name="rent" type="number" min="0" required placeholder="e.g. 15000"></label><label>Contact phone<input name="phone" type="tel" required placeholder="Phone / WhatsApp number"></label><label>Facilities / notes<textarea name="notes" rows="3" placeholder="Water, electricity, security, room type…"></textarea></label><button class="btn" type="submit">Save lodge on this device</button></form></section>
-<section id="admin" class="panel"><div class="section"><h2>Administration</h2><span class="tag">Prototype</span></div><div class="notice">This is a local demonstration interface. It is not connected to NYSC staff or management systems. Official National, State and LGA administrators must be authorised and connected to an approved central backend before they can manage shared listings.</div><div class="form" style="margin-top:12px"><label>Administrative level<select id="level"><option>National Headquarters</option><option>State Secretariat</option><option>Authorised LGA Inspector</option></select></label><label>Administrative area<input id="adminArea" placeholder="State or LGA"></label><button class="btn ghost" onclick="showAdmin()">View locally submitted listings</button><div id="adminList" class="small muted">No listings loaded.</div></div></section>
-<section id="about" class="panel"><div class="section"><h2>About the app</h2></div><div class="lodge"><h3>Corps Lodge Finder</h3><p class="meta">A simple accommodation discovery tool for NYSC corps members. Browse available lodge details and contact the listed provider directly.</p><p class="muted">Version 1.0 preview • Internet connection may be needed for WhatsApp contact links.</p></div><div class="notice" style="margin-top:12px">Listing information should be verified before payment. Corps Lodge Finder does not guarantee the availability, ownership or condition of any property.</div></section>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NYSC LODGE FINDER</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14774f">
+<link rel="icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf8f3; --surface:#ffffff; --cream:#f4eedc; --ink:#10281c; --muted:#5d6b62; --line:#e6e0cf;
+  --green:#14774f; --green-deep:#0f5c3d; --on-green:#ffffff; --gold:#f6b92b; --on-gold:#2b2100; --red:#b42318;
+  --bar:#f3ecd6; --foot:#10281c; --tile:rgba(255,255,255,.1);
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1712; --surface:#14241c; --cream:#1b2e24; --ink:#eaf2ed; --muted:#9db0a5; --line:#284032;
+    --green:#1d9a68; --green-deep:#127049; --bar:#1a2a20; --foot:#08110d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1712; --surface:#14241c; --cream:#1b2e24; --ink:#eaf2ed; --muted:#9db0a5; --line:#284032;
+  --green:#1d9a68; --green-deep:#127049; --bar:#1a2a20; --foot:#08110d; color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.01em}
+h1,h2,h3{margin:0;letter-spacing:-.03em;line-height:1.12}
+a{color:var(--green)}
+.top{background:var(--surface);border-bottom:2px solid var(--green);display:flex;align-items:center;gap:6px;padding:8px 12px}
+.brand{display:flex;flex-direction:column;line-height:1.1;padding-right:12px;border-right:1px solid var(--line);margin-right:6px}
+.brand b{font-weight:500;font-size:.66rem;letter-spacing:0;color:var(--ink)}
+.brand small{font-size:.54rem;color:var(--red);font-weight:600}
+.top nav{display:flex;flex-wrap:wrap;gap:2px 14px;flex:1}
+.top nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.85rem;padding:4px 0}
+.top nav a[aria-current]{color:var(--green)}
+.mode{width:40px;height:40px;border-radius:50%;border:0;background:var(--cream);color:var(--ink);font-size:1.1rem;cursor:pointer}
+.bar{background:var(--bar);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 16px;font-size:.8rem;color:var(--muted)}
+.wrap{max-width:820px;margin:0 auto;padding:18px 14px 40px}
+.hero{background:var(--green);color:var(--on-green);border-radius:22px;padding:22px 18px;position:relative;overflow:hidden}
+.pill-tag{display:inline-block;background:var(--surface);color:var(--ink);font-weight:600;font-size:.78rem;border-radius:99px;padding:5px 12px;margin-bottom:12px}
+.hero h1{font-size:clamp(1.9rem,7vw,2.7rem);font-weight:800;max-width:14ch}
+.hero p{margin:.7rem 0 16px;opacity:.92;max-width:48ch}
+.tiles{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:560px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{background:var(--tile);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 12px}
+.tile label{display:block;font-size:.76rem;font-weight:600;opacity:.85;margin-bottom:4px}
+.tile select,.tile input{width:100%;font:inherit;font-weight:700;color:#fff;background:transparent;border:0;padding:2px 0;outline:0}
+.tile select option{color:#10281c}
+.tile input::placeholder{color:rgba(255,255,255,.65);font-weight:500}
+.tile:focus-within{border-color:rgba(255,255,255,.75)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{font:700 .95rem "Plus Jakarta Sans",system-ui,sans-serif;border-radius:99px;padding:11px 18px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.gold{background:var(--gold);color:var(--on-gold)}
+.btn.glass{background:var(--tile);color:#fff;border-color:rgba(255,255,255,.2)}
+.btn.green{background:var(--green);color:#fff}
+.btn.line{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:focus-visible,.mode:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.tile select:focus-visible,.tile input:focus-visible{outline:0}
+.hero .btn:focus-visible,.hero a:focus-visible,.pcard .btn:focus-visible{outline-color:#fff}
+h2.sec{font-size:1.25rem;font-weight:800;margin:26px 2px 4px}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a6a2c;margin:28px 2px 2px}
+.eyebrow::before{content:"";width:16px;height:2px;background:var(--green)}
+.count{margin:2px 2px 12px;color:var(--muted);font-size:.92rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.card.unv{background:var(--cream)}
+.card h3{font-size:1.1rem;font-weight:700}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;border-radius:99px;padding:2px 10px;margin-left:8px;vertical-align:middle;background:#dcf0e5;color:#0f5c3d}
+.badge.unv{background:#fbe9bd;color:#6a4b00}
+:root[data-theme="dark"] .badge{background:#1d3d2e;color:#9be0bf}
+:root[data-theme="dark"] .badge.unv{background:#3d3217;color:#f1cf7d}
+.meta{color:var(--muted);margin:.3rem 0 .6rem;font-size:.92rem}
+.facts{display:grid;gap:4px;margin:0 0 12px;padding:0;list-style:none;font-size:.93rem}
+.facts b{font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts .btn{font-size:.85rem;padding:8px 14px}
+.done{color:var(--red);font-weight:700;font-size:.88rem}
+.empty{background:var(--cream);border-radius:18px;padding:26px 16px;text-align:center;color:var(--muted)}
+.remind{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:16px;padding:14px 16px;margin-top:22px}
+.remind h3{font-size:1rem;font-weight:700;margin-bottom:6px}
+.remind ul{margin:0;padding-left:18px;font-size:.92rem;color:var(--muted)}
+.remind li:first-child{color:var(--red);font-weight:600}
+.note{background:var(--cream);border-radius:14px;padding:10px 14px;font-size:.88rem;margin-top:16px}
+details{margin-top:24px;background:var(--cream);border-radius:18px;padding:14px 16px}
+summary{cursor:pointer;font-weight:800;font-size:1.1rem;letter-spacing:-.02em}
+.fg{display:grid;gap:12px;margin-top:14px}
+.two{display:grid;gap:12px}
+@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
+.fg label{display:block;font-weight:600;font-size:.86rem;margin-bottom:4px}
+.fg input,.fg select{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ok{font-weight:700;color:var(--green);margin-left:8px}
+footer{background:var(--foot);color:#cfe0d6;border-top:4px solid var(--green)}
+.foot{max-width:820px;margin:0 auto;padding:26px 16px 30px}
+.foot h2{color:#fff;font-size:1.5rem;font-weight:800}
+.foot h2 span{color:var(--gold)}
+.foot p{margin:.5rem 0 0;font-size:.9rem;max-width:52ch}
+.legal{font-size:.78rem;opacity:.75;margin-top:18px}
+
+[hidden]{display:none!important}
+.top nav button{background:none;border:0;font:600 .85rem "Plus Jakarta Sans",system-ui,sans-serif;color:var(--red);cursor:pointer;padding:4px 0}
+.top nav a[data-go]{cursor:pointer}
+.lerr{margin:12px 0 0;background:#fff;color:var(--red);border-radius:10px;padding:8px 12px;font-weight:600;font-size:.9rem}
+.lerr:empty{display:none}
+.qgrid{display:grid;gap:12px;margin-top:10px}
+@media(min-width:560px){.qgrid{grid-template-columns:1fr 1fr}}
+.qcard{display:block;text-align:left;text-decoration:none;color:var(--ink);background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:16px;font:inherit;cursor:pointer}
+.qcard b{display:block;font-size:1.05rem;font-weight:700;letter-spacing:-.02em}
+.qcard span{display:block;color:var(--muted);font-size:.9rem;margin-top:2px}
+.qcard:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.hero .callup{font-weight:700;letter-spacing:.02em;background:var(--tile);display:inline-block;border-radius:10px;padding:6px 12px;margin:0 0 4px}
+.remind.ok{border-left-color:var(--green)}
+.remind.ok li:first-child{color:inherit;font-weight:400}
+.avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);background:var(--tile);display:block;margin-bottom:10px}
+#pphoto.avatar{margin:0;flex:none}
+
+.dwrap{max-width:1000px;margin:0 auto;padding:14px 14px 40px}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.hamb{width:42px;height:42px;border:1.5px solid var(--green);border-radius:10px;background:var(--surface);color:var(--green);font-size:1.2rem;cursor:pointer}
+.dlayout{display:flex;gap:14px;align-items:flex-start}
+.dmain{flex:1;min-width:0}
+.side{flex:0 0 142px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;position:sticky;top:8px}
+.side h4{margin:2px 6px 8px;font-size:.7rem;letter-spacing:.12em;color:var(--muted);font-weight:700}
+.side button,.side a{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:600 .84rem/1.25 "Plus Jakarta Sans",system-ui,sans-serif;padding:10px 8px;border-radius:10px;text-decoration:none;cursor:pointer}
+.side .on{background:var(--cream);color:var(--green)}
+.side .out{color:var(--red)}
+.side hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.pcard{background:var(--green);color:#fff;border-radius:22px;overflow:hidden}
+.pin{padding:18px 16px 8px}
+.pin h1{font-size:clamp(1.5rem,5vw,2rem);font-weight:800;margin-bottom:12px}
+.pgrid{display:grid;grid-template-columns:1fr 112px;gap:12px;align-items:start}
+.dt{background:var(--tile);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:9px 12px;margin-bottom:10px;min-width:0}
+.dt small{display:block;font-size:.74rem;font-weight:600;opacity:.82}
+.dt b{display:block;font-weight:700;overflow-wrap:anywhere}
+.dphoto{width:112px;height:136px;border-radius:18px;object-fit:cover;border:3px solid rgba(255,255,255,.92);background:var(--tile)}
+.dnp{display:grid;place-items:center;text-align:center;font-size:.78rem;font-weight:600;padding:6px}
+.pact{background:rgba(0,0,0,.14);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pact .btn{font-size:.88rem;padding:9px 14px}
+.steps{display:grid;gap:12px;margin-top:6px}
+@media(min-width:760px){.steps{grid-template-columns:1fr 1fr}}
+.steps .card{margin:0}
+.scard{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:16px}
+.scard p{margin:.5rem 0 12px;color:var(--muted);font-size:.93rem}
+.shead{display:flex;align-items:center;gap:10px;font-size:1.05rem;font-weight:700;letter-spacing:-.02em}
+.ico{width:42px;height:42px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-size:1.2rem}
+.scard.wide{margin-top:12px}
+.scard .acts{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><b>NATIONAL YOUTH SERVICE CORPS</b><small>• SERVICE AND HUMILITY •</small></div>
+  <nav id="mainnav" aria-label="Main" hidden><a role="button" tabindex="0" data-go="dash">Dashboard</a><a role="button" tabindex="0" data-go="finder">Find Lodge</a><a href="https://portal.nysc.org.ng/nysc/Contact" target="_blank" rel="noopener">Contact Us</a><button type="button" id="logout">Log out</button></nav>
+  <button class="mode" id="mode" aria-label="Switch between light and dark mode">☾</button>
+</div>
+<div class="bar"><span id="barl">NYSC Lodge Finder</span><span id="today"></span></div>
+
+<main class="wrap" id="view-login">
+  <section class="hero" aria-labelledby="lh">
+    <span class="pill-tag">NYSC Lodge Finder</span>
+    <h1 id="lh">Sign in to find your lodge</h1>
+    <p>First time here? Use your NYSC call-up number as both your username and password. You will then choose your own password.</p>
+    <form id="loginform" novalidate>
+      <div class="tiles">
+        <div class="tile"><label for="lu">Username (call-up number)</label><input id="lu" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="NYSC/TUJ/2026/382571"></div>
+        <div class="tile"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"></div>
+      </div>
+      <div class="btns"><button class="btn gold" type="submit">Sign in</button></div>
+    </form>
+    <form id="pwform" hidden novalidate>
+      <p><b>Choose your own password</b> so only you can sign in with your call-up number.</p>
+      <div class="tiles">
+        <div class="tile"><label for="np">New password (6 or more characters)</label><input id="np" type="password" autocomplete="new-password"></div>
+        <div class="tile"><label for="np2">Repeat password</label><input id="np2" type="password" autocomplete="new-password"></div>
+      </div>
+      <div class="btns"><button class="btn gold" type="submit">Save and continue</button></div>
+    </form>
+    <p class="lerr" id="lerr" role="alert"></p>
+  </section>
+  <div class="note" role="note">Your call-up number is on your NYSC call-up letter and on your portal dashboard. Forgotten your password? Ask your State Secretariat to help.</div>
 </main>
-<nav><button class="active" data-panel="find">⌕<br>Find</button><button data-panel="add">＋<br>Submit</button><button data-panel="admin">▦<br>Admin</button><button data-panel="about">ⓘ<br>About</button></nav>
+
+<main class="dwrap" id="view-dash" hidden>
+  <div class="dtop">
+    <button class="hamb" id="sbtn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="side">&#9776;</button>
+    <button class="btn line" type="button" data-go="finder" style="font-size:.85rem;padding:8px 14px">Open lodge finder</button>
+  </div>
+  <div class="dlayout">
+    <aside class="side" id="side" hidden aria-label="Dashboard navigation">
+      <h4>NAVIGATION</h4>
+      <button type="button" class="on" data-go="dash">My Dashboard</button>
+      <button type="button" data-go="finder">Find Lodge</button>
+      <button type="button" data-go="profile">My Profile</button>
+      <button type="button" data-go="rights">Know Your Rights</button>
+      <a href="https://portal.nysc.org.ng/nysc/Contact" target="_blank" rel="noopener">Contact Support</a>
+      <hr>
+      <button type="button" class="out" onclick="document.getElementById('logout').click()">Log Out</button>
+    </aside>
+    <div class="dmain">
+      <section class="pcard" aria-labelledby="dh">
+        <div class="pin">
+          <h1 id="dh">Corps member</h1>
+          <div class="pgrid">
+            <div>
+              <div class="dt"><small>Call-up No.</small><b id="dcall"></b></div>
+              <div class="dt"><small>Surname</small><b id="dsur">Not added yet</b></div>
+              <div class="dt"><small>First name</small><b id="dfirst">Not added yet</b></div>
+              <div class="dt"><small>Middle name</small><b id="dmid">Not added</b></div>
+              <div class="dt"><small>Email</small><b id="dmail">Not added yet</b></div>
+              <div class="dt"><small>Lodges listed</small><b id="dstat"></b></div>
+              <div class="dt"><small>Coverage</small><b>All 774 LGAs</b></div>
+            </div>
+            <div><img class="dphoto" id="davatar" alt="Your passport photograph" hidden><div class="dphoto dnp" id="dnophoto">No photo yet</div></div>
+          </div>
+        </div>
+        <div class="pact">
+          <button class="btn gold" type="button" data-go="finder">Find a lodge</button>
+          <button class="btn glass" type="button" data-go="profile">My profile</button>
+          <a class="btn glass" href="https://portal.nysc.org.ng/nysc/CorpHomeV2" target="_blank" rel="noopener">Relocation</a>
+        </div>
+      </section>
+
+      <h2 class="sec">Your next steps</h2>
+      <div class="steps">
+        <section class="card" id="profile" aria-label="Your profile">
+          <h3>Your profile</h3>
+          <form id="profform" class="fg" novalidate>
+            <div class="two">
+              <div><label for="psur">Surname</label><input id="psur" autocomplete="family-name"></div>
+              <div><label for="pfirst">First name</label><input id="pfirst" autocomplete="given-name"></div>
+            </div>
+            <div><label for="pmid">Middle name (optional)</label><input id="pmid" autocomplete="additional-name"></div>
+            <div style="display:flex;gap:14px;align-items:center">
+              <img class="avatar" id="pphoto" alt="Your passport photograph" hidden>
+              <div style="flex:1;min-width:0"><label for="pfile">Passport photograph</label><input id="pfile" type="file" accept="image/*"></div>
+            </div>
+            <div><label for="pemail">Email address</label><input id="pemail" type="email" autocomplete="email" inputmode="email"></div>
+            <div class="acts"><button class="btn green" type="submit">Save profile</button><button class="btn line" type="button" id="pcancel" hidden>Cancel</button><button class="btn line" type="button" id="pdel" hidden>Remove profile</button></div>
+            <p class="meta" style="margin:0">Your details are saved on this phone only for now. They will be shared with NYSC once a secure server is connected.</p>
+          </form>
+          <p class="meta" id="pmsg" role="status" style="margin:10px 0 0;font-weight:600"></p>
+        </section>
+        <div class="scard">
+          <div class="shead"><span class="ico">&#127968;</span>Find a corps lodge</div>
+          <p>Search lodges by state and LGA. Listings come from Google Maps until State Secretariats confirm them.</p>
+          <button class="btn green" type="button" data-go="finder">Open lodge finder</button>
+        </div>
+      </div>
+      <div class="scard wide">
+        <div class="shead"><span class="ico">&#127970;</span>Relocation and support</div>
+        <p>Relocating to another state? Use the NYSC portal for your relocation, and contact NYSC support if you need help.</p>
+        <div class="acts"><a class="btn green" href="https://portal.nysc.org.ng/nysc/CorpHomeV2" target="_blank" rel="noopener">Open NYSC portal</a><a class="btn line" href="https://portal.nysc.org.ng/nysc/Contact" target="_blank" rel="noopener">Contact NYSC support</a></div>
+      </div>
+
+      <h2 class="sec">Updates for you</h2>
+      <section class="remind" aria-label="Important reminders">
+        <h3>Important reminders</h3>
+        <ul>
+          <li>See a lodge in daylight and view the room before you pay anything.</li>
+          <li>Confirm the lodge with the NYSC office in your LGA or your State Secretariat.</li>
+          <li>Report any lodge that asks for money before you arrive.</li>
+        </ul>
+      </section>
+      <section class="remind ok" id="rights" aria-label="Your employer and accommodation">
+        <h3>Your employer and accommodation</h3>
+        <ul>
+          <li>NYSC has said employers must provide accommodation for corps members, or pay an allowance instead.</li>
+          <li>Ask your employer in writing before you pay for a place yourself.</li>
+          <li>If your employer will not help, tell the NYSC office in your LGA or your State Secretariat.</li>
+          <li>Use the lodge directory in the meantime.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<main class="wrap" id="view-finder" hidden>
+  <section class="hero" aria-labelledby="h1">
+    <span class="pill-tag">For relocating corps members</span>
+    <h1 id="h1">Find a corps lodge near you</h1>
+    <p>Moving to a new state? Choose your state and LGA to see lodges near your place of assignment.</p>
+    <div class="tiles">
+      <div class="tile"><label for="state">State</label><select id="state"><option value="">All states</option></select></div>
+      <div class="tile"><label for="lga">LGA</label><select id="lga" disabled><option value="">Choose a state first</option></select></div>
+    </div>
+    <div class="btns"><a class="btn gold" href="#lodges">Show lodges</a><a class="btn glass" href="#add">Add a lodge</a></div>
+  </section>
+
+  <div class="eyebrow" id="lodges">Lodge directory</div>
+  <h2 class="sec" style="margin-top:2px">Lodges near you</h2>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div id="list"></div>
+
+  <section class="remind" aria-label="Safety reminders">
+    <h3>Important reminders</h3>
+    <ul>
+      <li>Visit a lodge in daylight and see the room before you pay anything.</li>
+      <li>Confirm the lodge with the NYSC office in your LGA or State Secretariat.</li>
+      <li>Report any lodge that asks for money before you arrive.</li>
+    </ul>
+  </section>
+
+  <div class="note" role="note">Prototype for NYSC review. These 24 lodges come from Google Maps and are unverified: rent, space, and whether each is still open are not confirmed. NYSC State Secretariats will confirm them and add more.</div>
+
+  <details id="add">
+    <summary>Add a lodge</summary>
+    <form id="addform" novalidate>
+      <div class="fg">
+        <div><label for="f-name">Lodge name</label><input id="f-name" required></div>
+        <div class="two">
+          <div><label for="f-state">State</label><select id="f-state" required></select></div>
+          <div><label for="f-lga">LGA</label><select id="f-lga" required disabled><option value="">Choose state first</option></select></div>
+        </div>
+        <div><label for="f-addr">Address or landmark</label><input id="f-addr"></div>
+        <div class="two">
+          <div><label for="f-rent">Rent per month (₦)</label><input id="f-rent" type="number" min="0" inputmode="numeric"></div>
+          <div><label for="f-cap">Capacity (corps members)</label><input id="f-cap" type="number" min="1" inputmode="numeric"></div>
+        </div>
+        <div><label for="f-phone">Contact phone</label><input id="f-phone" type="tel" inputmode="tel"></div>
+        <div><label for="f-fac">Facilities</label><input id="f-fac" placeholder="Water, light, fence, security"></div>
+        <div><button class="btn green" type="submit">Save lodge</button><span class="ok" id="saved" role="status"></span></div>
+        <p class="meta" style="margin:0">Added lodges show as unverified until NYSC confirms them. In this preview they are saved only on your device.</p>
+      </div>
+    </form>
+  </details>
+</main>
+
+<footer id="help">
+  <div class="foot">
+    <h2>Need help? <span>We're here.</span></h2>
+    <p>Ask the NYSC office in your LGA or your State Secretariat to confirm a lodge before you move in.</p>
+    <div class="btns"><a class="btn gold" href="https://portal.nysc.org.ng/nysc/Contact" target="_blank" rel="noopener">Contact NYSC support</a></div>
+    <p class="legal">Design prototype shown for NYSC review. Not yet an official NYSC page.</p>
+  </div>
+</footer>
+
 <script>
-const KEY='clf_lodges_v1';let selected='All';let lodges=JSON.parse(localStorage.getItem(KEY)||'[]');
-const sample=[{name:'Sample Lodge Listing',state:'Taraba',town:'Jalingo',area:'Example location — verify before visiting',rent:'15000',phone:'',notes:'Demonstration listing; replace with verified details.',sample:true}];
-function all(){return lodges.length?lodges:sample}
-function render(){const q=document.getElementById('q').value.toLowerCase();const items=all().filter(x=>(selected==='All'||(selected==='Other'?!['Taraba','Adamawa','Benue','Kaduna'].includes(x.state):x.state===selected))&&[x.name,x.state,x.town,x.area,x.notes].join(' ').toLowerCase().includes(q));document.getElementById('count').textContent=items.length+' listings';document.getElementById('cards').innerHTML=items.length?items.map(x=>'<article class="lodge"><h3>'+esc(x.name)+'</h3><span class="tag">'+esc(x.state)+'</span><span class="tag">'+esc(x.town)+'</span><div class="meta">⌖ '+esc(x.area)+'<br>₦ '+Number(x.rent||0).toLocaleString()+' / month<br>'+esc(x.notes||'No additional details provided.')+'</div>'+(x.sample?'<p class="muted">Illustrative sample — not a verified property.</p>':'')+'<div class="actions">'+(x.phone?'<a href="https://wa.me/'+x.phone.replace(/\D/g,'')+'" target="_blank" rel="noopener">WhatsApp provider ↗</a>':'<span class="muted">Contact not supplied</span>')+'</div></article>').join(''):'<div class="empty">No lodges match this search yet.<br><span class="small">Try another location or submit a listing.</span></div>'}
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-document.querySelectorAll('[data-state]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-state]').forEach(x=>x.classList.remove('active'));b.classList.add('active');selected=b.dataset.state;render()}));
-document.querySelectorAll('nav [data-panel]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(b.dataset.panel).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.panel==='admin')showAdmin()}));
-document.getElementById('lodgeForm').addEventListener('submit',e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));lodges.unshift(x);localStorage.setItem(KEY,JSON.stringify(lodges));e.target.reset();alert('Saved on this device. This listing is not sent to NYSC or other users.');document.querySelector('nav [data-panel="find"]').click();render()});
-function showAdmin(){document.getElementById('adminList').innerHTML=lodges.length?lodges.map(x=>'• '+esc(x.name)+' — '+esc(x.town)+', '+esc(x.state)).join('<br>'):'No locally submitted lodges yet.'}
+var STATES=["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT Abuja","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
+var LMAP={0:"Bwari",1:"Bwari",2:"Kuje",3:"Abuja Municipal",4:"Alimosho",5:"Mushin",6:"Ado-Odo/Ota",7:"Abeokuta South",8:"Kumbotso",9:"Kumbotso",11:"Port Harcourt",12:"Brass",13:"Brass",15:"Ona Ara",16:"Enugu East",18:"Maiduguri",19:"Maiduguri",21:"Ilaje",23:"Yola North"};
+var LGAS={
+"Abia":"Aba North|Aba South|Arochukwu|Bende|Ikwuano|Isiala Ngwa North|Isiala Ngwa South|Isuikwuato|Obi Ngwa|Ohafia|Osisioma|Ugwunagbo|Ukwa East|Ukwa West|Umuahia North|Umuahia South|Umu Nneochi",
+"Adamawa":"Demsa|Fufure|Ganye|Gayuk|Gombi|Grie|Hong|Jada|Lamurde|Madagali|Maiha|Mayo Belwa|Michika|Mubi North|Mubi South|Numan|Shelleng|Song|Toungo|Yola North|Yola South",
+"Akwa Ibom":"Abak|Eastern Obolo|Eket|Esit Eket|Essien Udim|Etim Ekpo|Etinan|Ibeno|Ibesikpo Asutan|Ibiono-Ibom|Ika|Ikono|Ikot Abasi|Ikot Ekpene|Ini|Itu|Mbo|Mkpat-Enin|Nsit-Atai|Nsit-Ibom|Nsit-Ubium|Obot Akara|Okobo|Onna|Oron|Oruk Anam|Udung-Uko|Ukanafun|Uruan|Urue-Offong/Oruko|Uyo",
+"Anambra":"Aguata|Anambra East|Anambra West|Anaocha|Awka North|Awka South|Ayamelum|Dunukofia|Ekwusigo|Idemili North|Idemili South|Ihiala|Njikoka|Nnewi North|Nnewi South|Ogbaru|Onitsha North|Onitsha South|Orumba North|Orumba South|Oyi",
+"Bauchi":"Alkaleri|Bauchi|Bogoro|Damban|Darazo|Dass|Gamawa|Ganjuwa|Giade|Itas/Gadau|Jama'are|Katagum|Kirfi|Misau|Ningi|Shira|Tafawa Balewa|Toro|Warji|Zaki",
+"Bayelsa":"Brass|Ekeremor|Kolokuma/Opokuma|Nembe|Ogbia|Sagbama|Southern Ijaw|Yenagoa",
+"Benue":"Ado|Agatu|Apa|Buruku|Gboko|Guma|Gwer East|Gwer West|Katsina-Ala|Konshisha|Kwande|Logo|Makurdi|Obi|Ogbadibo|Ohimini|Oju|Okpokwu|Otukpo|Tarka|Ukum|Ushongo|Vandeikya",
+"Borno":"Abadam|Askira/Uba|Bama|Bayo|Biu|Chibok|Damboa|Dikwa|Gubio|Guzamala|Gwoza|Hawul|Jere|Kaga|Kala/Balge|Konduga|Kukawa|Kwaya Kusar|Mafa|Magumeri|Maiduguri|Marte|Mobbar|Monguno|Ngala|Nganzai|Shani",
+"Cross River":"Abi|Akamkpa|Akpabuyo|Bakassi|Bekwarra|Biase|Boki|Calabar Municipal|Calabar South|Etung|Ikom|Obanliku|Obubra|Obudu|Odukpani|Ogoja|Yakuur|Yala",
+"Delta":"Aniocha North|Aniocha South|Bomadi|Burutu|Ethiope East|Ethiope West|Ika North East|Ika South|Isoko North|Isoko South|Ndokwa East|Ndokwa West|Okpe|Oshimili North|Oshimili South|Patani|Sapele|Udu|Ughelli North|Ughelli South|Ukwuani|Uvwie|Warri North|Warri South|Warri South West",
+"Ebonyi":"Abakaliki|Afikpo North|Afikpo South|Ebonyi|Ezza North|Ezza South|Ikwo|Ishielu|Ivo|Izzi|Ohaozara|Ohaukwu|Onicha",
+"Edo":"Akoko-Edo|Egor|Esan Central|Esan North-East|Esan South-East|Esan West|Etsako Central|Etsako East|Etsako West|Igueben|Ikpoba Okha|Oredo|Orhionmwon|Ovia North-East|Ovia South-West|Owan East|Owan West|Uhunmwonde",
+"Ekiti":"Ado Ekiti|Efon|Ekiti East|Ekiti South-West|Ekiti West|Emure|Gbonyin|Ido Osi|Ijero|Ikere|Ikole|Ilejemeje|Irepodun/Ifelodun|Ise/Orun|Moba|Oye",
+"Enugu":"Aninri|Awgu|Enugu East|Enugu North|Enugu South|Ezeagu|Igbo Etiti|Igbo Eze North|Igbo Eze South|Isi Uzo|Nkanu East|Nkanu West|Nsukka|Oji River|Udenu|Udi|Uzo-Uwani",
+"FCT Abuja":"Abaji|Abuja Municipal|Bwari|Gwagwalada|Kuje|Kwali",
+"Gombe":"Akko|Balanga|Billiri|Dukku|Funakaye|Gombe|Kaltungo|Kwami|Nafada|Shongom|Yamaltu/Deba",
+"Imo":"Aboh Mbaise|Ahiazu Mbaise|Ehime Mbano|Ezinihitte|Ideato North|Ideato South|Ihitte/Uboma|Ikeduru|Isiala Mbano|Isu|Mbaitoli|Ngor Okpala|Njaba|Nkwerre|Nwangele|Obowo|Oguta|Ohaji/Egbema|Okigwe|Orlu|Orsu|Oru East|Oru West|Owerri Municipal|Owerri North|Owerri West|Unuimo",
+"Jigawa":"Auyo|Babura|Biriniwa|Birnin Kudu|Buji|Dutse|Gagarawa|Garki|Gumel|Guri|Gwaram|Gwiwa|Hadejia|Jahun|Kafin Hausa|Kazaure|Kiri Kasama|Kiyawa|Maigatari|Malam Madori|Miga|Ringim|Roni|Sule Tankarkar|Taura|Yankwashi|Kaugama",
+"Kaduna":"Birnin Gwari|Chikun|Giwa|Igabi|Ikara|Jaba|Jema'a|Kachia|Kaduna North|Kaduna South|Kagarko|Kajuru|Kaura|Kauru|Kubau|Kudan|Lere|Makarfi|Sabon Gari|Sanga|Soba|Zangon Kataf|Zaria",
+"Kano":"Ajingi|Albasu|Bagwai|Bebeji|Bichi|Bunkure|Dala|Dambatta|Dawakin Kudu|Dawakin Tofa|Doguwa|Fagge|Gabasawa|Garko|Garun Mallam|Gaya|Gezawa|Gwale|Gwarzo|Kabo|Kano Municipal|Karaye|Kibiya|Kiru|Kumbotso|Kunchi|Kura|Madobi|Makoda|Minjibir|Nasarawa|Rano|Rimin Gado|Rogo|Shanono|Sumaila|Takai|Tarauni|Tofa|Tsanyawa|Tudun Wada|Ungogo|Warawa|Wudil",
+"Katsina":"Bakori|Batagarawa|Batsari|Baure|Bindawa|Charanchi|Dandume|Danja|Dan Musa|Daura|Dutsi|Dutsin-Ma|Faskari|Funtua|Ingawa|Jibia|Kafur|Kaita|Kankara|Kankia|Katsina|Kurfi|Kusada|Mai'Adua|Malumfashi|Mani|Mashi|Matazu|Musawa|Rimi|Sabuwa|Safana|Sandamu|Zango",
+"Kebbi":"Aleiro|Arewa Dandi|Argungu|Augie|Bagudo|Birnin Kebbi|Bunza|Dandi|Fakai|Gwandu|Jega|Kalgo|Koko/Besse|Maiyama|Ngaski|Sakaba|Shanga|Suru|Wasagu/Danko|Yauri|Zuru",
+"Kogi":"Adavi|Ajaokuta|Ankpa|Bassa|Dekina|Ibaji|Idah|Igalamela-Odolu|Ijumu|Kabba/Bunu|Koton Karfe|Lokoja|Mopa-Muro|Ofu|Ogori/Magongo|Okehi|Okene|Olamaboro|Omala|Yagba East|Yagba West",
+"Kwara":"Asa|Baruten|Edu|Ekiti|Ifelodun|Ilorin East|Ilorin South|Ilorin West|Irepodun|Isin|Kaiama|Moro|Offa|Oke Ero|Oyun|Pategi",
+"Lagos":"Agege|Ajeromi-Ifelodun|Alimosho|Amuwo-Odofin|Apapa|Badagry|Epe|Eti-Osa|Ibeju-Lekki|Ifako-Ijaiye|Ikeja|Ikorodu|Kosofe|Lagos Island|Lagos Mainland|Mushin|Ojo|Oshodi-Isolo|Shomolu|Surulere",
+"Nasarawa":"Akwanga|Awe|Doma|Karu|Keana|Keffi|Kokona|Lafia|Nasarawa|Nasarawa-Eggon|Obi|Toto|Wamba",
+"Niger":"Agaie|Agwara|Bida|Borgu|Bosso|Chanchaga|Edati|Gbako|Gurara|Katcha|Kontagora|Lapai|Lavun|Magama|Mariga|Mashegu|Mokwa|Moya|Paikoro|Rafi|Rijau|Shiroro|Suleja|Tafa|Wushishi",
+"Ogun":"Abeokuta North|Abeokuta South|Ado-Odo/Ota|Egbado North|Egbado South|Ewekoro|Ifo|Ijebu East|Ijebu North|Ijebu North East|Ijebu Ode|Ikenne|Imeko Afon|Ipokia|Obafemi Owode|Odeda|Odogbolu|Ogun Waterside|Remo North|Shagamu",
+"Ondo":"Akoko North-East|Akoko North-West|Akoko South-East|Akoko South-West|Akure North|Akure South|Ese Odo|Idanre|Ifedore|Ilaje|Ile Oluji/Okeigbo|Irele|Odigbo|Okitipupa|Ondo East|Ondo West|Ose|Owo",
+"Osun":"Atakunmosa East|Atakunmosa West|Aiyedaade|Aiyedire|Boluwaduro|Boripe|Ede North|Ede South|Egbedore|Ejigbo|Ife Central|Ife East|Ife North|Ife South|Ifedayo|Ifelodun|Ila|Ilesa East|Ilesa West|Irepodun|Irewole|Isokan|Iwo|Obokun|Odo Otin|Ola Oluwa|Olorunda|Oriade|Orolu|Osogbo",
+"Oyo":"Afijio|Akinyele|Atiba|Atisbo|Egbeda|Ibadan North|Ibadan North-East|Ibadan North-West|Ibadan South-East|Ibadan South-West|Ibarapa Central|Ibarapa East|Ibarapa North|Ido|Irepo|Iseyin|Itesiwaju|Iwajowa|Kajola|Lagelu|Ogbomosho North|Ogbomosho South|Ogo Oluwa|Olorunsogo|Oluyole|Ona Ara|Orelope|Ori Ire|Oyo East|Oyo West|Saki East|Saki West|Surulere",
+"Plateau":"Barkin Ladi|Bassa|Bokkos|Jos East|Jos North|Jos South|Kanam|Kanke|Langtang North|Langtang South|Mangu|Mikang|Pankshin|Qua'an Pan|Riyom|Shendam|Wase",
+"Rivers":"Abua/Odual|Ahoada East|Ahoada West|Akuku-Toru|Andoni|Asari-Toru|Bonny|Degema|Eleme|Emohua|Etche|Gokana|Ikwerre|Khana|Obio/Akpor|Ogba/Egbema/Ndoni|Ogu/Bolo|Okrika|Omuma|Opobo/Nkoro|Oyigbo|Port Harcourt|Tai",
+"Sokoto":"Binji|Bodinga|Dange Shuni|Gada|Goronyo|Gudu|Gwadabawa|Illela|Isa|Kebbe|Kware|Rabah|Sabon Birni|Shagari|Silame|Sokoto North|Sokoto South|Tambuwal|Tangaza|Tureta|Wamako|Wurno|Yabo",
+"Taraba":"Ardo Kola|Bali|Donga|Gashaka|Gassol|Ibi|Jalingo|Karim Lamido|Kurmi|Lau|Sardauna|Takum|Ussa|Wukari|Yorro|Zing",
+"Yobe":"Bade|Bursari|Damaturu|Fika|Fune|Geidam|Gujba|Gulani|Jakusko|Karasuwa|Machina|Nangere|Nguru|Potiskum|Tarmuwa|Yunusari|Yusufari",
+"Zamfara":"Anka|Bakura|Birnin Magaji/Kiyaw|Bukkuyum|Bungudu|Gummi|Gusau|Kaura Namoda|Maradun|Maru|Shinkafi|Talata Mafara|Tsafe|Zurmi"
+};
+function fillLga(sel,st,counts,first){
+  var cur=sel.value;sel.innerHTML='<option value="">'+(st?first:'Choose a state first')+'</option>';sel.disabled=!st;if(!st)return;
+  var c={};if(counts){SAMPLES.concat(added).forEach(function(l){if(l.state===st&&l.lgaKey)c[l.lgaKey]=(c[l.lgaKey]||0)+1})}
+  (LGAS[st]||"").split("|").forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n+(c[n]?" ("+c[n]+(c[n]>1?" lodges)":" lodge)"):"");sel.appendChild(o)});
+  sel.value=cur;if(sel.value!==cur)sel.value="";
+}
+var G=[
+["NYSC Lodge Gbazango","FCT Abuja","Kubwa","NYSC Rd, Kubwa","",4.0,88,"10143282961784435716",""],
+["RCCF NYSC Lodge","FCT Abuja","Kubwa","692 Arab Rd, Kubwa","",4.4,22,"15783751949745662450","Fellowship hostel"],
+["NYSC Corper's Lodge","FCT Abuja","Kuje","Kuje, FCT","",3.3,26,"9238318721781330568",""],
+["NACC Corp Members' Lodge","FCT Abuja","Nyanya","Area C, Nyanya","+234 703 370 4555",3.8,36,"2408179931705855655","Catholic corps members' lodge"],
+["NCCF Lagos Family House","Lagos","Abule Egba","2 Love Avenue, Abimbola Awoliyi Estate, Abule Egba","+234 704 191 2379",4.3,267,"7682621419528413038","Christian corps members' family house"],
+["NAFRC Corpers Lodge","Lagos","Papa Ajao","Army Resettlement Barrack, Papa Ajao","",4.0,47,"3980219637428893674",""],
+["NYSC Corpers Lodge","Ogun","Agbara","Olatunji Oyedeji Street, Odan, Agbara","",3.4,145,"134940733638469622",""],
+["NYSC Corpers' Lodge","Ogun","Abeokuta","Kuto, Abeokuta (Oke-Ilewo)","+234 806 512 1243",3.3,63,"2515638438020698224",""],
+["NYSC Lodge Kumbotso","Kano","Kumbotso","Kumbotso, Kano","",3.3,7,"10682764469925940089",""],
+["L & Z NYSC Corpers Lodge","Kano","Tamburawa","Zaria Rd, Tamburawa","",null,0,"4728673563852703291",""],
+["NDA Corpers Lodge","Kaduna","Kaduna","Ungwan Kanawa, Kurmin Mashi","",4.2,76,"1625546896003754508","For corps members serving at the Nigerian Defence Academy"],
+["Anglican Corpers Lodge","Rivers","Port Harcourt","Off New Market Town, St Johnson Street","",3.5,19,"15412738636031111224","Church-run lodge"],
+["NYSC Corpers Lodge","Bayelsa","Odioma","Odioma","",5.0,4,"14637215182424748432",""],
+["NYSC Corpers Lodge","Bayelsa","Akassa","Akassa","",3.8,5,"3999606400476372739",""],
+["NCCF Oyo State Secretariat","Oyo","Ibadan","Plot 5 & 6, Apostolic Brethren St, Alakia, Ibadan","+234 803 533 5523",4.6,69,"207068329073261620","Christian corps members' family house"],
+["NCCF Corper's Lodge","Oyo","Ibadan","Ogbere Resettlement Scheme, Abonde Rd, Ona Ara","",4.5,6,"2268447027017074469",""],
+["Enugu East NYSC Lodge","Enugu","Enugu East","Nike, Enugu","",2.7,15,"3028919824727880795",""],
+["NYSC Corper's Lodge","Plateau","Jos","NYSC Secretariat Road, Jos","",3.6,85,"1654974988991592050",""],
+["NYSC State Lodge","Borno","Maiduguri","Numan Rd, behind NYSC Secretariat, MMC","+234 708 417 8316",3.5,2,"11824100297275295109",""],
+["NYSC Lodge","Borno","Maiduguri","Old Airport Rd, beside Barwee Suite","",null,0,"9744816544888275305",""],
+["NYSC Corpers Lodge","Edo","Benin City","NYSC Ave, Oka, Benin City","+234 811 084 7632",3.4,157,"14150216370282110925",""],
+["Ilaje LG NYSC Lodge","Ondo","Ilaje","Opposite Ilaje LG Office, Secretariat Rd, Igbokoda","",3.8,72,"5967827897524924980",""],
+["Muslim Corpers Lodge (MCAN)","Adamawa","Yola","Yolde Fate, Jimeta-Yola","",4.1,7,"https://www.google.com/maps/search/?api=1&query=9.2072261,12.4545294&query_place_id=ChIJxbOECzpt_BARCyJaHueyp8c","Muslim corps members' lodge; reviewers mention flooding in the rainy season"],
+["NCCF Family House (Corpers Lodge)","Adamawa","Jimeta","Masakare, Karewa, Yola Road, Jimeta","+234 806 160 8453",4.7,23,"https://www.google.com/maps/search/?api=1&query=9.2399829,12.4467225&query_place_id=ChIJBzUnrVdr_BARPnpXhXnkQgk","Christian corps members' family house"]
+];
+var SAMPLES=G.map(function(x,i){return {id:"g"+i,name:x[0],state:x[1],lga:x[2],addr:x[3],phone:x[4],rating:x[5],rc:x[6],maps:(x[7].indexOf("http")===0?x[7]:"https://maps.google.com/?cid="+x[7]),note:x[8],rent:"",cap:"",fac:"",verified:false,lgaKey:LMAP[i]||""}});
+var added=[],flagged={};
+try{added=JSON.parse(localStorage.getItem("clf_added")||"[]");flagged=JSON.parse(localStorage.getItem("clf_flag")||"{}");}catch(e){}
+var $=function(id){return document.getElementById(id)};
+$("today").textContent="Today's Date: "+new Date().toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"2-digit"});
+function fill(sel,first){sel.innerHTML=first?'<option value="">All states</option>':'<option value="">Choose state</option>';STATES.forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;sel.appendChild(o)})}
+fill($("state"),true);fill($("f-state"),false);
+function esc(t){var d=document.createElement("div");d.textContent=t==null?"":String(t);return d.innerHTML}
+function naira(n){return n?"₦"+Number(n).toLocaleString("en-NG")+" per month":"Not stated"}
+function render(){
+  var st=$("state").value,q=$("lga").value;
+  var all=SAMPLES.concat(added).filter(function(l){return (!st||l.state===st)&&(!q||l.lgaKey===q)});
+  var um=(st&&q)?SAMPLES.concat(added).filter(function(l){return l.state===st&&!l.lgaKey}):[];
+  $("count").textContent=all.length+(all.length===1?" lodge found":" lodges found")+(um.length?". Also in "+st+" (LGA not yet confirmed): "+um.map(function(l){return l.name+", "+l.lga}).join("; "):"");
+  if(!all.length){$("list").innerHTML='<div class="empty">No lodges listed here yet. Try another LGA, or add one below.</div>';return}
+  $("list").innerHTML=all.map(function(l){
+    var wa=l.phone?'<a class="btn green" href="https://wa.me/'+esc(l.phone.replace(/\D/g,"").replace(/^0/,"234"))+'" target="_blank" rel="noopener">WhatsApp</a><a class="btn line" href="tel:'+esc(l.phone)+'">Call</a>':"";
+    var fl=flagged[l.id]?'<span class="done">Reported. Thank you.</span>':'<button class="btn line" data-flag="'+esc(l.id)+'">Report a problem</button>';
+    return '<article class="card'+(l.verified?"":" unv")+'"><h3>'+esc(l.name)+'<span class="badge'+(l.verified?"":" unv")+'">'+(l.verified?"Verified":"Unverified")+'</span></h3>'+
+    '<p class="meta">'+esc(l.lga)+', '+esc(l.state)+(l.addr?' · '+esc(l.addr):"")+'</p>'+(l.note?'<p class="meta" style="margin-top:-.2rem">'+esc(l.note)+'</p>':"")+
+    '<ul class="facts">'+(l.rating?'<li><b>Google rating:</b> '+l.rating+' ('+l.rc+' reviews)</li>':"")+(l.rent?'<li><b>Rent:</b> '+naira(l.rent)+'</li>':"")+(l.cap?'<li><b>Capacity:</b> '+esc(l.cap)+'</li>':"")+(l.fac?'<li><b>Facilities:</b> '+esc(l.fac)+'</li>':"")+'</ul>'+
+    '<div class="acts">'+wa+(l.maps?'<a class="btn line" href="'+esc(l.maps)+'" target="_blank" rel="noopener">Open in Google Maps</a>':"")+fl+'</div></article>'}).join("");
+}
+$("state").addEventListener("change",function(){fillLga($("lga"),this.value,true,"All LGAs in "+this.value);render()});$("lga").addEventListener("change",render);$("f-state").addEventListener("change",function(){fillLga($("f-lga"),this.value,false,"Choose LGA")});
+$("list").addEventListener("click",function(e){var id=e.target.getAttribute&&e.target.getAttribute("data-flag");if(!id)return;flagged[id]=true;try{localStorage.setItem("clf_flag",JSON.stringify(flagged))}catch(x){}render()});
+$("addform").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=$("f-name").value.trim(),st=$("f-state").value,lga=$("f-lga").value.trim();
+  if(!name||!st||!lga){$("saved").textContent="Enter the lodge name, state, and LGA.";return}
+  added.push({id:"u"+Date.now(),name:name,state:st,lga:lga,lgaKey:lga,addr:$("f-addr").value.trim(),rent:$("f-rent").value,cap:$("f-cap").value,phone:$("f-phone").value.trim(),fac:$("f-fac").value.trim(),verified:false});
+  try{localStorage.setItem("clf_added",JSON.stringify(added))}catch(x){}
+  $("addform").reset();fillLga($("f-lga"),"",false,"");$("saved").textContent="Lodge saved as unverified.";fillLga($("lga"),$("state").value,true,"All LGAs in "+$("state").value);render();
+});
+$("mode").addEventListener("click",function(){
+  var r=document.documentElement,dark=r.getAttribute("data-theme")==="dark"||(!r.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);
+  r.setAttribute("data-theme",dark?"light":"dark");
+});
 render();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-</script></body></html>
+
+/* ---- Sign in and dashboard ---- */
+var AK="clf_accounts",SK="clf_session",mem={},pending="",firstFinder=true;
+function sget(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}}
+function sset(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}
+function sdel(k){try{localStorage.removeItem(k)}catch(e){delete mem[k]}}
+function accts(){try{return JSON.parse(sget(AK)||"{}")}catch(e){return {}}}
+function norm(t){return String(t||"").replace(/\s+/g,"").toUpperCase()}
+var CALLUP=/^NYSC\/[A-Z]{2,4}\/\d{4}\/\d{3,8}$/;
+function sha(t){if(window.crypto&&crypto.subtle&&window.TextEncoder){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")})}return Promise.resolve("p:"+t)}
+function lerr(m){$("lerr").textContent=m||""}
+function show(v){
+  ["login","dash","finder"].forEach(function(n){$("view-"+n).hidden=(n!==v)});
+  $("mainnav").hidden=(v==="login");
+  $("barl").textContent=(v==="login")?"NYSC Lodge Finder":(loadProf().email||sget(SK)||"NYSC Lodge Finder");
+  window.scrollTo(0,0);
+}
+function openDash(){
+  var u=sget(SK);$("dcall").textContent=u||"";paintProf();
+  $("dstat").textContent=SAMPLES.concat(added).length;
+  show("dash");
+}
+function openFinder(){
+  show("finder");
+}
+function go(v){
+  if(v==="finder"){openFinder();return}
+  openDash();
+  if(v==="profile"){editProfile();setTimeout(function(){$("profile").scrollIntoView({behavior:"smooth",block:"start"})},60)}
+  if(v==="rights"){setTimeout(function(){$("rights").scrollIntoView({behavior:"smooth",block:"start"})},60)}
+  if(window.innerWidth<640){$("side").hidden=true;$("sbtn").setAttribute("aria-expanded","false")}
+}
+function signedIn(u){sset(SK,u);lerr("");$("loginform").reset();$("pwform").reset();$("pwform").hidden=true;$("loginform").hidden=false;openDash()}
+$("loginform").addEventListener("submit",function(e){
+  e.preventDefault();lerr("");
+  var u=norm($("lu").value),p=$("lp").value;
+  if(!CALLUP.test(u)){lerr("Enter your call-up number as it appears on your call-up letter, for example NYSC/TUJ/2026/382571.");return}
+  var rec=accts()[u];
+  if(!rec){
+    if(norm(p)!==u){lerr("First time? Use your call-up number as both your username and password.");return}
+    pending=u;$("loginform").hidden=true;$("pwform").hidden=false;$("np").focus();return;
+  }
+  sha(u+"|"+p).then(function(h){if(h===rec.h){signedIn(u)}else{lerr("That password is not correct.")}});
+});
+$("pwform").addEventListener("submit",function(e){
+  e.preventDefault();lerr("");
+  var a=$("np").value,b=$("np2").value;
+  if(a.length<6){lerr("Use at least 6 characters.");return}
+  if(norm(a)===pending){lerr("Choose a password different from your call-up number.");return}
+  if(a!==b){lerr("The two passwords do not match.");return}
+  sha(pending+"|"+a).then(function(h){var all=accts();all[pending]={h:h};sset(AK,JSON.stringify(all));var u=pending;pending="";signedIn(u)});
+});
+$("logout").addEventListener("click",function(){sdel(SK);$("loginform").hidden=false;$("pwform").hidden=true;lerr("");show("login")});
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-go]");if(t){e.preventDefault();go(t.getAttribute("data-go"))}});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.getAttribute&&e.target.getAttribute("data-go")&&e.target.tagName==="A"){go(e.target.getAttribute("data-go"))}});
+$("sbtn").addEventListener("click",function(){var a=$("side");a.hidden=!a.hidden;this.setAttribute("aria-expanded",String(!a.hidden))});
+/* ---- Profile: passport photo and email ---- */
+var newPhoto=null;
+function pmsg(t){$("pmsg").textContent=t||""}
+function pkey(){return "clf_prof_"+(sget(SK)||"")}
+function loadProf(){try{return JSON.parse(sget(pkey())||"{}")}catch(e){return {}}}
+function paintProf(){
+  var p=loadProf(),done=!!(p.photo&&p.email&&p.first&&p.sur),full=[p.sur,p.first,p.mid].filter(Boolean).join(" ");
+  $("psur").value=p.sur||"";$("pfirst").value=p.first||"";$("pmid").value=p.mid||"";$("pemail").value=p.email||"";$("pfile").value="";pmsg("");newPhoto=null;
+  ["pphoto","davatar"].forEach(function(id){var im=$(id);if(p.photo){im.src=p.photo;im.hidden=false}else{im.hidden=true}});
+  $("dh").textContent=full||"Corps member";
+  $("dsur").textContent=p.sur||"Not added yet";$("dfirst").textContent=p.first||"Not added yet";$("dmid").textContent=p.mid||"Not added";
+  $("dmail").textContent=p.email||"Not added yet";$("dnophoto").hidden=!!p.photo;
+  $("barl").textContent=p.email||sget(SK)||"NYSC Lodge Finder";
+  $("profile").hidden=done;$("profform").hidden=false;$("pcancel").hidden=true;$("pdel").hidden=true;
+}
+function editProfile(){var p=loadProf(),done=!!(p.photo&&p.email&&p.first&&p.sur);pmsg("");$("profile").hidden=false;$("profform").hidden=false;$("pcancel").hidden=!done;$("pdel").hidden=!done}
+$("pcancel").addEventListener("click",paintProf);
+var delT=0;
+$("pdel").addEventListener("click",function(){
+  var b=$("pdel");
+  if(!delT){b.textContent="Tap again to remove";delT=setTimeout(function(){delT=0;b.textContent="Remove profile"},4000);return}
+  clearTimeout(delT);delT=0;b.textContent="Remove profile";sdel(pkey());paintProf();pmsg("Profile removed. You can add your details again.");
+});
+$("pfile").addEventListener("change",function(){
+  var f=this.files&&this.files[0];pmsg("");if(!f)return;
+  if(!/^image\//.test(f.type)){pmsg("Choose an image file.");return}
+  var r=new FileReader();
+  r.onload=function(){var im=new Image();
+    im.onload=function(){var s=360,k=Math.min(1,s/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);newPhoto=c.toDataURL("image/jpeg",.8);$("pphoto").src=newPhoto;$("pphoto").hidden=false};
+    im.onerror=function(){pmsg("That image could not be read.")};im.src=r.result};
+  r.readAsDataURL(f);
+});
+$("profform").addEventListener("submit",function(e){
+  e.preventDefault();
+  var sur=$("psur").value.trim(),first=$("pfirst").value.trim(),mid=$("pmid").value.trim(),em=$("pemail").value.trim(),p=loadProf();
+  if(newPhoto)p.photo=newPhoto;
+  if(!sur||!first){pmsg("Enter your surname and first name.");return}
+  if(!p.photo){pmsg("Upload your passport photograph.");return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){pmsg("Enter a valid email address.");return}
+  p.sur=sur;p.first=first;p.mid=mid;p.email=em;sset(pkey(),JSON.stringify(p));newPhoto=null;paintProf();pmsg("Profile saved.");
+});
+if(sget(SK)){openDash()}else{show("login")}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
