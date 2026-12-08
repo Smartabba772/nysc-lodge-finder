@@ -32,12 +32,12 @@ jobs:
           java-version: 21
       - name: Install dependencies
         run: npm install
-      - name: Generate Android launcher icon from app logo
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Generate Android launcher icon from NYSC emblem
         run: |
           test -s assets/icon.png
           npx --yes @capacitor/assets generate --android
-      - name: Generate Android project
-        run: npx cap add android
       - name: Sync original web application
         run: npx cap sync android
       - name: Build debug APK
