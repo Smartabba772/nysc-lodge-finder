@@ -10,7 +10,7 @@
   window.NYSC_SUPABASE = null;
   if (window.supabase && typeof window.supabase.createClient === "function") {
     window.NYSC_SUPABASE = window.supabase.createClient(url, publishableKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: "pkce" }
     });
   } else {
     console.error("Supabase JS library did not load. Online services are unavailable.");
