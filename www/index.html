@@ -471,7 +471,7 @@ var CALLUP=/^NYSC\/[A-Z]{2,4}\/\d{4}\/\d{3,8}$/;
 var sb=window.NYSC_SUPABASE;
 function requireSb(){if(!sb)throw new Error("Online service is unavailable. Check your internet connection and Supabase configuration.");return sb}
 async function currentUser(){var r=await requireSb().auth.getUser();if(r.error)throw r.error;return r.data.user}
-async function syncProfile(patch){var u=await currentUser();var values=Object.assign({id:u.id,email:u.email,call_up_number:(u.user_metadata&&u.user_metadata.call_up_number)||null,account_role:"member",is_active:true},patch);var r=await requireSb().from("profiles").upsert(values,{onConflict:"id"});if(r.error)throw r.error}
+async function syncProfile(patch){var u=await currentUser();var values=Object.assign({id:u.id,email:u.email,call_up_number:(u.user_metadata&&u.user_metadata.call_up_number)||null},patch);var r=await requireSb().from("profiles").upsert(values,{onConflict:"id"});if(r.error)throw r.error}
 
 function lerr(m){$("lerr").textContent=m||""}
 function show(v){
