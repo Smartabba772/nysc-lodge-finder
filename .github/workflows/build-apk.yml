@@ -34,6 +34,19 @@ jobs:
         run: npm install
       - name: Bundle Android email callback handler
         run: npx esbuild www/auth-deeplink.js --bundle --format=iife --outfile=www/auth-deeplink.bundle.js
+      - name: Validate application JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("www/index.html").read_text()
+          match = re.search(r"<script>\s*(.*?)</script>", html, re.S)
+          if not match:
+              raise SystemExit("Main application script was not found")
+          Path("/tmp/nysc-inline.js").write_text(match.group(1))
+          PY
+          node --check /tmp/nysc-inline.js
+          node --check www/auth-deeplink.bundle.js
       - name: Generate Android project
         run: npx cap add android
       - name: Register email verification app link
