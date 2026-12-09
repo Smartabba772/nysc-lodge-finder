@@ -172,7 +172,7 @@ footer{background:var(--foot);color:#cfe0d6;border-top:4px solid var(--green)}
       <div class="tiles" style="margin-top:10px">
         <div class="tile"><label for="lcallup">NYSC call-up number</label><input id="lcallup" autocapitalize="characters" spellcheck="false" placeholder="NYSC/TUJ/2026/382571"></div>
       </div>
-      <div class="btns"><button class="btn gold" type="submit">Sign in</button><button class="btn glass" type="button" id="signupbtn">Create account</button></div>
+      <div class="btns"><button class="btn gold" type="submit">Sign in</button><button class="btn glass" type="button" id="signupbtn">Create account</button><button class="btn line" type="button" id="resendbtn">Resend verification email</button></div>
     </form>
     <p class="meta" id="authhint">New members: enter your email, password and call-up number, then select Create account.</p>
     <p class="lerr" id="lerr" role="alert"></p>
@@ -524,10 +524,20 @@ $("signupbtn").addEventListener("click",async function(){
       await syncProfile({email:email,call_up_number:callup});
       signedIn(r.data.user.id);
     }else{
-      $("authhint").textContent="Account created. Check your email to confirm your address, then sign in.";
+      $("authhint").textContent="Account created. Open the confirmation email; it should return you to NYSC LODGE FINDER automatically.";
       lerr("Registration successful. Email confirmation is required before sign-in.");
     }
   }catch(e){lerr(e.message||"Registration failed.")}
+});
+$("resendbtn").addEventListener("click",async function(){
+  lerr("");
+  var email=$("lu").value.trim();
+  if(!email){lerr("Enter your registered email address first.");return}
+  try{
+    var r=await requireSb().auth.resend({type:"signup",email:email,options:{emailRedirectTo:"ng.corpslodge.finder://auth/callback"}});
+    if(r.error)throw r.error;
+    lerr("A new confirmation email has been sent. Open its link to return to NYSC LODGE FINDER.");
+  }catch(e){lerr(e.message||"Could not resend the confirmation email. If the account is already verified, sign in instead.")}
 });
 $("logout").addEventListener("click",async function(){try{await requireSb().auth.signOut()}catch(e){}sdel(SK);lerr("");show("login")});
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-go]");if(t){e.preventDefault();go(t.getAttribute("data-go"))}});
