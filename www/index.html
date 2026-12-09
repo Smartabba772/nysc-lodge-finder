@@ -517,7 +517,7 @@ $("signupbtn").addEventListener("click",async function(){
   if(!CALLUP.test(callup)){lerr("Enter a valid NYSC call-up number.");return}
   if(password.length<8){lerr("Use a password of at least 8 characters.");return}
   try{
-    var r=await requireSb().auth.signUp({email:email,password:password,options:{data:{call_up_number:callup}}});
+    var r=await requireSb().auth.signUp({email:email,password:password,options:{emailRedirectTo:"ng.corpslodge.finder://auth/callback",data:{call_up_number:callup}}});
     if(r.error)throw r.error;
     if(r.data.user && r.data.session){
       sset(SK,r.data.user.id);
@@ -598,8 +598,19 @@ $("profform").addEventListener("submit",async function(e){
     newPhoto=null;await paintProf();pmsg("Profile saved securely online.");
   }catch(err){pmsg(err.message||"Could not save profile online.")}
 });
+window.addEventListener("nysc-auth-complete",async function(event){
+  var detail=event.detail||{};
+  if(detail.error){lerr(detail.error);show("login");return}
+  try{
+    var u=await currentUser();
+    await syncProfile({email:u.email,call_up_number:(u.user_metadata&&u.user_metadata.call_up_number)||null});
+    $("authhint").textContent="Email verified successfully. Your account is ready.";
+    signedIn(u.id);
+  }catch(error){lerr(error.message||"Email was confirmed, but sign-in could not be completed. Please sign in normally.");show("login")}
+});
 if(sb){sb.auth.getSession().then(function(r){if(r.data&&r.data.session){sset(SK,r.data.session.user.id);openDash()}else{show("login")}}).catch(function(){show("login")})}else{show("login")}
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
+<script src="auth-deeplink.bundle.js"></script>
 </body>
 </html>
