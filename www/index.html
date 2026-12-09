@@ -466,7 +466,7 @@ var SK="clf_session",mem={},pending="",firstFinder=true;
 function sget(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}}
 function sset(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}
 function sdel(k){try{localStorage.removeItem(k)}catch(e){delete mem[k]}}
-function norm(t){return String(t||"").replace(/\\s+/g,"").toUpperCase()}
+function norm(t){return String(t||"").replace(/\s+/g,"").toUpperCase()}
 var CALLUP=/^NYSC\/[A-Z]{2,4}\/\d{4}\/\d{3,8}$/;
 var sb=window.NYSC_SUPABASE;
 function requireSb(){if(!sb)throw new Error("Online service is unavailable. Check your internet connection and Supabase configuration.");return sb}
@@ -549,7 +549,7 @@ async function loadProf(){
     return {sur:parts[0]||"",first:parts.slice(1,2).join(""),mid:parts.slice(2).join(""),email:x.email||u.email,photo:x.passport_path||"",state:x.state||"",lga:x.lga||""};
   }catch(e){pmsg(e.message||"Could not load your online profile.");return {}}
 }
-async async function paintProf(){
+async function paintProf(){
   var p=await loadProf(),done=!!(p.email&&p.first&&p.sur),full=[p.sur,p.first,p.mid].filter(Boolean).join(" ");
   $("psur").value=p.sur||"";$("pfirst").value=p.first||"";$("pmid").value=p.mid||"";$("pemail").value=p.email||"";$("pfile").value="";pmsg("");newPhoto=null;
   var photoUrl="";
