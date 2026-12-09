@@ -604,7 +604,7 @@ $("profform").addEventListener("submit",async function(e){
       var up=await requireSb().storage.from("member-passports").upload(photoPath,file,{upsert:true,contentType:file.type||"image/jpeg"});
       if(up.error)throw up.error;
     }
-    var values={id:u.id,full_name:[sur,first,mid].filter(Boolean).join(" "),email:em,call_up_number:(u.user_metadata&&u.user_metadata.call_up_number)||null,passport_path:photoPath,account_role:"member",is_active:true};
+    var values={id:u.id,full_name:[sur,first,mid].filter(Boolean).join(" "),email:em,call_up_number:(u.user_metadata&&u.user_metadata.call_up_number)||null,passport_path:photoPath};
     var r=await requireSb().from("profiles").upsert(values,{onConflict:"id"}).select("id,full_name,email,passport_path").single();
     if(r.error)throw r.error;
     if(!r.data||r.data.id!==u.id)throw new Error("The profile was not saved. Please try again.");
