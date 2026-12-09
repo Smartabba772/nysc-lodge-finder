@@ -435,13 +435,18 @@ function render(){
 }
 $("state").addEventListener("change",function(){fillLga($("lga"),this.value,true,"All LGAs in "+this.value);render()});$("lga").addEventListener("change",render);$("f-state").addEventListener("change",function(){fillLga($("f-lga"),this.value,false,"Choose LGA")});
 $("list").addEventListener("click",function(e){var id=e.target.getAttribute&&e.target.getAttribute("data-flag");if(!id)return;flagged[id]=true;try{localStorage.setItem("clf_flag",JSON.stringify(flagged))}catch(x){}render()});
-$("addform").addEventListener("submit",function(e){
+$("addform").addEventListener("submit",async function(e){
   e.preventDefault();
-  var name=$("f-name").value.trim(),st=$("f-state").value,lga=$("f-lga").value.trim();
-  if(!name||!st||!lga){$("saved").textContent="Enter the lodge name, state, and LGA.";return}
-  added.push({id:"u"+Date.now(),name:name,state:st,lga:lga,lgaKey:lga,addr:$("f-addr").value.trim(),rent:$("f-rent").value,cap:$("f-cap").value,phone:$("f-phone").value.trim(),fac:$("f-fac").value.trim(),verified:false});
-  try{localStorage.setItem("clf_added",JSON.stringify(added))}catch(x){}
-  $("addform").reset();fillLga($("f-lga"),"",false,"");$("saved").textContent="Lodge saved as unverified.";fillLga($("lga"),$("state").value,true,"All LGAs in "+$("state").value);render();
+  var name=$("f-name").value.trim(),st=$("f-state").value,lga=$("f-lga").value.trim(),addr=$("f-addr").value.trim();
+  if(!name||!st||!lga||!addr){$("saved").textContent="Enter lodge name, state, LGA and address.";return}
+  try{
+    var u=await currentUser();
+    var row={submitted_by:u.id,lodge_name:name,state:st,lga:lga,address:addr,monthly_rent:$("f-rent").value?Number($("f-rent").value):null,room_capacity:$("f-cap").value?Number($("f-cap").value):null,contact_phone:$("f-phone").value.trim()||null,facilities:$("f-fac").value.split(",").map(function(x){return x.trim()}).filter(Boolean),status:"pending"};
+    var r=await requireSb().from("lodges").insert(row);
+    if(r.error)throw r.error;
+    $("addform").reset();fillLga($("f-lga"),"",false,"");$("saved").textContent="Lodge submitted online for management review.";
+    await render();
+  }catch(err){$("saved").textContent=err.message||"Could not submit lodge online. Sign in and try again."}
 });
 $("mode").addEventListener("click",function(){
   var r=document.documentElement,dark=r.getAttribute("data-theme")==="dark"||(!r.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);
@@ -525,15 +530,26 @@ $("sbtn").addEventListener("click",function(){var a=$("side");a.hidden=!a.hidden
 var newPhoto=null;
 function pmsg(t){$("pmsg").textContent=t||""}
 function pkey(){return "clf_prof_"+(sget(SK)||"")}
-function loadProf(){try{return JSON.parse(sget(pkey())||"{}")}catch(e){return {}}}
-function paintProf(){
-  var p=loadProf(),done=!!(p.photo&&p.email&&p.first&&p.sur),full=[p.sur,p.first,p.mid].filter(Boolean).join(" ");
+var profileCache={};
+async function loadProf(){
+  try{
+    var u=await currentUser();
+    var r=await requireSb().from("profiles").select("*").eq("id",u.id).single();
+    if(r.error && r.error.code!=="PGRST116")throw r.error;
+    var x=r.data||{};
+    profileCache=x;
+    var parts=(x.full_name||"").split(" ");
+    return {sur:parts[0]||"",first:parts.slice(1,2).join(""),mid:parts.slice(2).join(""),email:x.email||u.email,photo:x.passport_path||"",state:x.state||"",lga:x.lga||""};
+  }catch(e){pmsg(e.message||"Could not load your online profile.");return {}}
+}
+async function paintProf(){
+  var p=await loadProf(),done=!!(p.email&&p.first&&p.sur),full=[p.sur,p.first,p.mid].filter(Boolean).join(" ");
   $("psur").value=p.sur||"";$("pfirst").value=p.first||"";$("pmid").value=p.mid||"";$("pemail").value=p.email||"";$("pfile").value="";pmsg("");newPhoto=null;
   ["pphoto","davatar"].forEach(function(id){var im=$(id);if(p.photo){im.src=p.photo;im.hidden=false}else{im.hidden=true}});
   $("dh").textContent=full||"Corps member";
   $("dsur").textContent=p.sur||"Not added yet";$("dfirst").textContent=p.first||"Not added yet";$("dmid").textContent=p.mid||"Not added";
   $("dmail").textContent=p.email||"Not added yet";$("dnophoto").hidden=!!p.photo;
-  $("barl").textContent=p.email||sget(SK)||"NYSC Lodge Finder";
+  $("barl").textContent=p.email||"NYSC Lodge Finder";
   $("profile").hidden=done;$("profform").hidden=false;$("pcancel").hidden=true;$("pdel").hidden=true;
 }
 function editProfile(){var p=loadProf(),done=!!(p.photo&&p.email&&p.first&&p.sur);pmsg("");$("profile").hidden=false;$("profform").hidden=false;$("pcancel").hidden=!done;$("pdel").hidden=!done}
@@ -553,14 +569,25 @@ $("pfile").addEventListener("change",function(){
     im.onerror=function(){pmsg("That image could not be read.")};im.src=r.result};
   r.readAsDataURL(f);
 });
-$("profform").addEventListener("submit",function(e){
+$("profform").addEventListener("submit",async function(e){
   e.preventDefault();
-  var sur=$("psur").value.trim(),first=$("pfirst").value.trim(),mid=$("pmid").value.trim(),em=$("pemail").value.trim(),p=loadProf();
-  if(newPhoto)p.photo=newPhoto;
+  var sur=$("psur").value.trim(),first=$("pfirst").value.trim(),mid=$("pmid").value.trim(),em=$("pemail").value.trim();
   if(!sur||!first){pmsg("Enter your surname and first name.");return}
-  if(!p.photo){pmsg("Upload your passport photograph.");return}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){pmsg("Enter a valid email address.");return}
-  p.sur=sur;p.first=first;p.mid=mid;p.email=em;sset(pkey(),JSON.stringify(p));newPhoto=null;paintProf();pmsg("Profile saved.");
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(em)){pmsg("Enter a valid email address.");return}
+  try{
+    var u=await currentUser(),photoPath=profileCache.passport_path||null;
+    if(newPhoto){
+      var file=$("pfile").files&&$("pfile").files[0];
+      if(!file){pmsg("Please select your passport photograph again.");return}
+      var ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+      photoPath=u.id+"/passport-"+Date.now()+"."+ext;
+      var up=await requireSb().storage.from("member-passports").upload(photoPath,file,{upsert:true,contentType:file.type||"image/jpeg"});
+      if(up.error)throw up.error;
+    }
+    var r=await requireSb().from("profiles").update({full_name:[sur,first,mid].filter(Boolean).join(" "),email:em,passport_path:photoPath}).eq("id",u.id);
+    if(r.error)throw r.error;
+    newPhoto=null;await paintProf();pmsg("Profile saved securely online.");
+  }catch(err){pmsg(err.message||"Could not save profile online.")}
 });
 if(sget(SK)){openDash()}else{show("login")}
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
