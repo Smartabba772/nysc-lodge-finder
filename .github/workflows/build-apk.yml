@@ -32,8 +32,30 @@ jobs:
           java-version: 21
       - name: Install dependencies
         run: npm install
+      - name: Bundle Android email callback handler
+        run: npx esbuild www/auth-deeplink.js --bundle --format=iife --outfile=www/auth-deeplink.bundle.js
       - name: Generate Android project
         run: npx cap add android
+      - name: Register email verification app link
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          marker = "</activity>"
+          intent = """        <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="ng.corpslodge.finder" android:host="auth" android:pathPrefix="/callback" />
+                  </intent-filter>
+          """
+          if "ng.corpslodge.finder" not in s:
+              if marker not in s:
+                  raise SystemExit("Could not find the Android activity in AndroidManifest.xml")
+              s = s.replace(marker, intent + "    </activity>", 1)
+              p.write_text(s)
+          PY
       - name: Generate Android launcher icon from NYSC emblem
         run: |
           test -s assets/icon.png
