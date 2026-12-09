@@ -471,7 +471,7 @@ var CALLUP=/^NYSC\/[A-Z]{2,4}\/\d{4}\/\d{3,8}$/;
 var sb=window.NYSC_SUPABASE;
 function requireSb(){if(!sb)throw new Error("Online service is unavailable. Check your internet connection and Supabase configuration.");return sb}
 async function currentUser(){var r=await requireSb().auth.getUser();if(r.error)throw r.error;return r.data.user}
-async function syncProfile(patch){var u=await currentUser();var r=await requireSb().from("profiles").update(Object.assign({email:u.email},patch)).eq("id",u.id);if(r.error)throw r.error}
+async function syncProfile(patch){var u=await currentUser();var values=Object.assign({id:u.id,email:u.email,call_up_number:(u.user_metadata&&u.user_metadata.call_up_number)||null,account_role:"member",is_active:true},patch);var r=await requireSb().from("profiles").upsert(values,{onConflict:"id"});if(r.error)throw r.error}
 
 function lerr(m){$("lerr").textContent=m||""}
 function show(v){
@@ -604,9 +604,12 @@ $("profform").addEventListener("submit",async function(e){
       var up=await requireSb().storage.from("member-passports").upload(photoPath,file,{upsert:true,contentType:file.type||"image/jpeg"});
       if(up.error)throw up.error;
     }
-    var r=await requireSb().from("profiles").update({full_name:[sur,first,mid].filter(Boolean).join(" "),email:em,passport_path:photoPath}).eq("id",u.id);
+    var values={id:u.id,full_name:[sur,first,mid].filter(Boolean).join(" "),email:em,call_up_number:(u.user_metadata&&u.user_metadata.call_up_number)||null,passport_path:photoPath,account_role:"member",is_active:true};
+    var r=await requireSb().from("profiles").upsert(values,{onConflict:"id"}).select("id,full_name,email,passport_path").single();
     if(r.error)throw r.error;
-    newPhoto=null;await paintProf();pmsg("Profile saved securely online.");
+    if(!r.data||r.data.id!==u.id)throw new Error("The profile was not saved. Please try again.");
+    profileCache=r.data;
+    newPhoto=null;await paintProf();pmsg("Profile saved successfully to your account.");
   }catch(err){pmsg(err.message||"Could not save profile online.")}
 });
 window.addEventListener("nysc-auth-complete",async function(event){
