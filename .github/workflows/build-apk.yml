@@ -1,4 +1,5 @@
 name: Build NYSC LODGE FINDER APK
+# Rebuilds from the latest main branch source after profile persistence fixes.
 on:
   workflow_dispatch:
   push:
