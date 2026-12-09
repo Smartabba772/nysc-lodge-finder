@@ -290,7 +290,7 @@ using (
 with check (
   exists (
     select 1 from public.lodges l
-    where l.id = lodge_id and public.can_manage_lodge(l.state, lga)
+    where l.id = lodge_id and public.can_manage_lodge(l.state, l.lga)
   )
 );
 
