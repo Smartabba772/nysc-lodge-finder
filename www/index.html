@@ -419,19 +419,26 @@ function fill(sel,first){sel.innerHTML=first?'<option value="">All states</optio
 fill($("state"),true);fill($("f-state"),false);
 function esc(t){var d=document.createElement("div");d.textContent=t==null?"":String(t);return d.innerHTML}
 function naira(n){return n?"₦"+Number(n).toLocaleString("en-NG")+" per month":"Not stated"}
-function render(){
+async function render(){
   var st=$("state").value,q=$("lga").value;
-  var all=SAMPLES.concat(added).filter(function(l){return (!st||l.state===st)&&(!q||l.lgaKey===q)});
-  var um=(st&&q)?SAMPLES.concat(added).filter(function(l){return l.state===st&&!l.lgaKey}):[];
-  $("count").textContent=all.length+(all.length===1?" lodge found":" lodges found")+(um.length?". Also in "+st+" (LGA not yet confirmed): "+um.map(function(l){return l.name+", "+l.lga}).join("; "):"");
-  if(!all.length){$("list").innerHTML='<div class="empty">No lodges listed here yet. Try another LGA, or add one below.</div>';return}
-  $("list").innerHTML=all.map(function(l){
-    var wa=l.phone?'<a class="btn green" href="https://wa.me/'+esc(l.phone.replace(/\D/g,"").replace(/^0/,"234"))+'" target="_blank" rel="noopener">WhatsApp</a><a class="btn line" href="tel:'+esc(l.phone)+'">Call</a>':"";
-    var fl=flagged[l.id]?'<span class="done">Reported. Thank you.</span>':'<button class="btn line" data-flag="'+esc(l.id)+'">Report a problem</button>';
-    return '<article class="card'+(l.verified?"":" unv")+'"><h3>'+esc(l.name)+'<span class="badge'+(l.verified?"":" unv")+'">'+(l.verified?"Verified":"Unverified")+'</span></h3>'+
-    '<p class="meta">'+esc(l.lga)+', '+esc(l.state)+(l.addr?' · '+esc(l.addr):"")+'</p>'+(l.note?'<p class="meta" style="margin-top:-.2rem">'+esc(l.note)+'</p>':"")+
-    '<ul class="facts">'+(l.rating?'<li><b>Google rating:</b> '+l.rating+' ('+l.rc+' reviews)</li>':"")+(l.rent?'<li><b>Rent:</b> '+naira(l.rent)+'</li>':"")+(l.cap?'<li><b>Capacity:</b> '+esc(l.cap)+'</li>':"")+(l.fac?'<li><b>Facilities:</b> '+esc(l.fac)+'</li>':"")+'</ul>'+
-    '<div class="acts">'+wa+(l.maps?'<a class="btn line" href="'+esc(l.maps)+'" target="_blank" rel="noopener">Open in Google Maps</a>':"")+fl+'</div></article>'}).join("");
+  try{
+    var query=requireSb().from("lodges").select("*").eq("status","approved").order("created_at",{ascending:false});
+    if(st)query=query.eq("state",st);if(q)query=query.eq("lga",q);
+    var res=await query;if(res.error)throw res.error;
+    var all=(res.data||[]).map(function(x){return {id:x.id,name:x.lodge_name,state:x.state,lga:x.lga,addr:x.address,phone:x.contact_phone||x.whatsapp_phone||"",rating:null,rc:null,maps:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(x.address+" "+x.lga+" "+x.state),note:x.description||"",rent:x.monthly_rent,cap:x.room_capacity,fac:(x.facilities||[]).join(", "),verified:true}});
+    if(!all.length){$("count").textContent="0 approved lodges found";$("list").innerHTML='<div class="empty">No approved online lodges found for this area yet. You can submit a lodge for review.</div>';return}
+    $("count").textContent=all.length+(all.length===1?" approved lodge found":" approved lodges found");
+    $("list").innerHTML=all.map(function(l){
+      var wa=l.phone?'<a class="btn green" href="https://wa.me/'+esc(l.phone.replace(/\\D/g,"").replace(/^0/,"234"))+'" target="_blank" rel="noopener">WhatsApp</a><a class="btn line" href="tel:'+esc(l.phone)+'">Call</a>':"";
+      return '<article class="card"><h3>'+esc(l.name)+'<span class="badge">Approved</span></h3>'+
+      '<p class="meta">'+esc(l.lga)+', '+esc(l.state)+(l.addr?' · '+esc(l.addr):"")+'</p>'+(l.note?'<p class="meta">'+esc(l.note)+'</p>':"")+
+      '<ul class="facts">'+(l.rent?'<li><b>Rent:</b> '+naira(l.rent)+'</li>':"")+(l.cap?'<li><b>Capacity:</b> '+esc(l.cap)+'</li>':"")+(l.fac?'<li><b>Facilities:</b> '+esc(l.fac)+'</li>':"")+'</ul>'+
+      '<div class="acts">'+wa+'<a class="btn line" href="'+esc(l.maps)+'" target="_blank" rel="noopener">Open in Google Maps</a></div></article>';
+    }).join("");
+  }catch(err){
+    $("count").textContent="Online lodge directory unavailable";
+    $("list").innerHTML='<div class="empty">Could not load approved lodges. Check your internet connection and try again.</div>';
+  }
 }
 $("state").addEventListener("change",function(){fillLga($("lga"),this.value,true,"All LGAs in "+this.value);render()});$("lga").addEventListener("change",render);$("f-state").addEventListener("change",function(){fillLga($("f-lga"),this.value,false,"Choose LGA")});
 $("list").addEventListener("click",function(e){var id=e.target.getAttribute&&e.target.getAttribute("data-flag");if(!id)return;flagged[id]=true;try{localStorage.setItem("clf_flag",JSON.stringify(flagged))}catch(x){}render()});
@@ -589,7 +596,7 @@ $("profform").addEventListener("submit",async function(e){
     newPhoto=null;await paintProf();pmsg("Profile saved securely online.");
   }catch(err){pmsg(err.message||"Could not save profile online.")}
 });
-if(sget(SK)){openDash()}else{show("login")}
+if(sb){sb.auth.getSession().then(function(r){if(r.data&&r.data.session){sset(SK,r.data.session.user.id);openDash()}else{show("login")}}).catch(function(){show("login")})}else{show("login")}
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
