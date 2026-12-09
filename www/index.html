@@ -467,7 +467,7 @@ function sget(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null
 function sset(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}
 function sdel(k){try{localStorage.removeItem(k)}catch(e){delete mem[k]}}
 function norm(t){return String(t||"").replace(/\\s+/g,"").toUpperCase()}
-var CALLUP=/^NYSC\\/[A-Z]{2,4}\\/\\d{4}\\/\\d{3,8}$/;
+var CALLUP=/^NYSC\/[A-Z]{2,4}\/\d{4}\/\d{3,8}$/;
 var sb=window.NYSC_SUPABASE;
 function requireSb(){if(!sb)throw new Error("Online service is unavailable. Check your internet connection and Supabase configuration.");return sb}
 async function currentUser(){var r=await requireSb().auth.getUser();if(r.error)throw r.error;return r.data.user}
@@ -477,12 +477,12 @@ function lerr(m){$("lerr").textContent=m||""}
 function show(v){
   ["login","dash","finder"].forEach(function(n){$("view-"+n).hidden=(n!==v)});
   $("mainnav").hidden=(v==="login");
-  $("barl").textContent=(v==="login")?"NYSC Lodge Finder":(loadProf().email||sget(SK)||"NYSC Lodge Finder");
+  $("barl").textContent=(v==="login")?"NYSC Lodge Finder":(sget(SK)||"NYSC Lodge Finder");
   window.scrollTo(0,0);
 }
-function openDash(){
-  var u=sget(SK);$("dcall").textContent=u||"";paintProf();
-  $("dstat").textContent=SAMPLES.concat(added).length;
+async function openDash(){
+  var u=sget(SK);$("dcall").textContent=u||"";await paintProf();
+  var r=await requireSb().from("lodges").select("id",{count:"exact",head:true}).eq("submitted_by",u);$("dstat").textContent=r.error?"—":String(r.count||0);
   show("dash");
 }
 function openFinder(){
@@ -549,7 +549,7 @@ async function loadProf(){
     return {sur:parts[0]||"",first:parts.slice(1,2).join(""),mid:parts.slice(2).join(""),email:x.email||u.email,photo:x.passport_path||"",state:x.state||"",lga:x.lga||""};
   }catch(e){pmsg(e.message||"Could not load your online profile.");return {}}
 }
-async function paintProf(){
+async async function paintProf(){
   var p=await loadProf(),done=!!(p.email&&p.first&&p.sur),full=[p.sur,p.first,p.mid].filter(Boolean).join(" ");
   $("psur").value=p.sur||"";$("pfirst").value=p.first||"";$("pmid").value=p.mid||"";$("pemail").value=p.email||"";$("pfile").value="";pmsg("");newPhoto=null;
   ["pphoto","davatar"].forEach(function(id){var im=$(id);if(p.photo){im.src=p.photo;im.hidden=false}else{im.hidden=true}});
