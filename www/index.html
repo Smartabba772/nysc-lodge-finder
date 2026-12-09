@@ -471,7 +471,7 @@ var CALLUP=/^NYSC\/[A-Z]{2,4}\/\d{4}\/\d{3,8}$/;
 var sb=window.NYSC_SUPABASE;
 function requireSb(){if(!sb)throw new Error("Online service is unavailable. Check your internet connection and Supabase configuration.");return sb}
 async function currentUser(){var r=await requireSb().auth.getUser();if(r.error)throw r.error;return r.data.user}
-async function syncProfile(patch){var u=await currentUser();var r=await requireSb().from("profiles").upsert(Object.assign({id:u.id,email:u.email},patch),{onConflict:"id"});if(r.error)throw r.error}
+async function syncProfile(patch){var u=await currentUser();var r=await requireSb().from("profiles").update(Object.assign({email:u.email},patch)).eq("id",u.id);if(r.error)throw r.error}
 
 function lerr(m){$("lerr").textContent=m||""}
 function show(v){
@@ -552,7 +552,9 @@ async function loadProf(){
 async async function paintProf(){
   var p=await loadProf(),done=!!(p.email&&p.first&&p.sur),full=[p.sur,p.first,p.mid].filter(Boolean).join(" ");
   $("psur").value=p.sur||"";$("pfirst").value=p.first||"";$("pmid").value=p.mid||"";$("pemail").value=p.email||"";$("pfile").value="";pmsg("");newPhoto=null;
-  ["pphoto","davatar"].forEach(function(id){var im=$(id);if(p.photo){im.src=p.photo;im.hidden=false}else{im.hidden=true}});
+  var photoUrl="";
+  if(p.photo){var signed=await requireSb().storage.from("member-passports").createSignedUrl(p.photo,3600);if(!signed.error)photoUrl=signed.data.signedUrl;}
+  ["pphoto","davatar"].forEach(function(id){var im=$(id);if(photoUrl){im.src=photoUrl;im.hidden=false}else{im.hidden=true}});
   $("dh").textContent=full||"Corps member";
   $("dsur").textContent=p.sur||"Not added yet";$("dfirst").textContent=p.first||"Not added yet";$("dmid").textContent=p.mid||"Not added";
   $("dmail").textContent=p.email||"Not added yet";$("dnophoto").hidden=!!p.photo;
