@@ -163,22 +163,18 @@ footer{background:var(--foot);color:#cfe0d6;border-top:4px solid var(--green)}
   <section class="hero" aria-labelledby="lh">
     <span class="pill-tag">NYSC Lodge Finder</span>
     <h1 id="lh">Sign in to find your lodge</h1>
-    <p>First time here? Use your NYSC call-up number as both your username and password. You will then choose your own password.</p>
+    <p>Sign in with your email and password, or create an account using your NYSC call-up number.</p>
     <form id="loginform" novalidate>
       <div class="tiles">
-        <div class="tile"><label for="lu">Username (call-up number)</label><input id="lu" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="NYSC/TUJ/2026/382571"></div>
-        <div class="tile"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"></div>
+        <div class="tile"><label for="lu">Email address</label><input id="lu" type="email" autocomplete="username" required placeholder="you@example.com"></div>
+        <div class="tile"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required minlength="8"></div>
       </div>
-      <div class="btns"><button class="btn gold" type="submit">Sign in</button></div>
-    </form>
-    <form id="pwform" hidden novalidate>
-      <p><b>Choose your own password</b> so only you can sign in with your call-up number.</p>
-      <div class="tiles">
-        <div class="tile"><label for="np">New password (6 or more characters)</label><input id="np" type="password" autocomplete="new-password"></div>
-        <div class="tile"><label for="np2">Repeat password</label><input id="np2" type="password" autocomplete="new-password"></div>
+      <div class="tiles" style="margin-top:10px">
+        <div class="tile"><label for="lcallup">NYSC call-up number</label><input id="lcallup" autocapitalize="characters" spellcheck="false" placeholder="NYSC/TUJ/2026/382571"></div>
       </div>
-      <div class="btns"><button class="btn gold" type="submit">Save and continue</button></div>
+      <div class="btns"><button class="btn gold" type="submit">Sign in</button><button class="btn glass" type="button" id="signupbtn">Create account</button></div>
     </form>
+    <p class="meta" id="authhint">New members: enter your email, password and call-up number, then select Create account.</p>
     <p class="lerr" id="lerr" role="alert"></p>
   </section>
   <div class="note" role="note">Your call-up number is on your NYSC call-up letter and on your portal dashboard. Forgotten your password? Ask your State Secretariat to help.</div>
@@ -240,7 +236,7 @@ footer{background:var(--foot);color:#cfe0d6;border-top:4px solid var(--green)}
             </div>
             <div><label for="pemail">Email address</label><input id="pemail" type="email" autocomplete="email" inputmode="email"></div>
             <div class="acts"><button class="btn green" type="submit">Save profile</button><button class="btn line" type="button" id="pcancel" hidden>Cancel</button><button class="btn line" type="button" id="pdel" hidden>Remove profile</button></div>
-            <p class="meta" style="margin:0">Your details are saved on this phone only for now. They will be shared with NYSC once a secure server is connected.</p>
+            <p class="meta" style="margin:0">Your profile is saved securely to your online account.</p>
           </form>
           <p class="meta" id="pmsg" role="status" style="margin:10px 0 0;font-weight:600"></p>
         </section>
@@ -323,7 +319,7 @@ footer{background:var(--foot);color:#cfe0d6;border-top:4px solid var(--green)}
         <div><label for="f-phone">Contact phone</label><input id="f-phone" type="tel" inputmode="tel"></div>
         <div><label for="f-fac">Facilities</label><input id="f-fac" placeholder="Water, light, fence, security"></div>
         <div><button class="btn green" type="submit">Save lodge</button><span class="ok" id="saved" role="status"></span></div>
-        <p class="meta" style="margin:0">Added lodges show as unverified until NYSC confirms them. In this preview they are saved only on your device.</p>
+        <p class="meta" style="margin:0">Your submission is saved online as pending and will appear publicly only after approval.</p>
       </div>
     </form>
   </details>
@@ -454,14 +450,17 @@ $("mode").addEventListener("click",function(){
 render();
 
 /* ---- Sign in and dashboard ---- */
-var AK="clf_accounts",SK="clf_session",mem={},pending="",firstFinder=true;
+var SK="clf_session",mem={},pending="",firstFinder=true;
 function sget(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}}
 function sset(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}
 function sdel(k){try{localStorage.removeItem(k)}catch(e){delete mem[k]}}
-function accts(){try{return JSON.parse(sget(AK)||"{}")}catch(e){return {}}}
-function norm(t){return String(t||"").replace(/\s+/g,"").toUpperCase()}
-var CALLUP=/^NYSC\/[A-Z]{2,4}\/\d{4}\/\d{3,8}$/;
-function sha(t){if(window.crypto&&crypto.subtle&&window.TextEncoder){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")})}return Promise.resolve("p:"+t)}
+function norm(t){return String(t||"").replace(/\\s+/g,"").toUpperCase()}
+var CALLUP=/^NYSC\\/[A-Z]{2,4}\\/\\d{4}\\/\\d{3,8}$/;
+var sb=window.NYSC_SUPABASE;
+function requireSb(){if(!sb)throw new Error("Online service is unavailable. Check your internet connection and Supabase configuration.");return sb}
+async function currentUser(){var r=await requireSb().auth.getUser();if(r.error)throw r.error;return r.data.user}
+async function syncProfile(patch){var u=await currentUser();var r=await requireSb().from("profiles").upsert(Object.assign({id:u.id,email:u.email},patch),{onConflict:"id"});if(r.error)throw r.error}
+
 function lerr(m){$("lerr").textContent=m||""}
 function show(v){
   ["login","dash","finder"].forEach(function(n){$("view-"+n).hidden=(n!==v)});
@@ -484,27 +483,41 @@ function go(v){
   if(v==="rights"){setTimeout(function(){$("rights").scrollIntoView({behavior:"smooth",block:"start"})},60)}
   if(window.innerWidth<640){$("side").hidden=true;$("sbtn").setAttribute("aria-expanded","false")}
 }
-function signedIn(u){sset(SK,u);lerr("");$("loginform").reset();$("pwform").reset();$("pwform").hidden=true;$("loginform").hidden=false;openDash()}
-$("loginform").addEventListener("submit",function(e){
-  e.preventDefault();lerr("");
-  var u=norm($("lu").value),p=$("lp").value;
-  if(!CALLUP.test(u)){lerr("Enter your call-up number as it appears on your call-up letter, for example NYSC/TUJ/2026/382571.");return}
-  var rec=accts()[u];
-  if(!rec){
-    if(norm(p)!==u){lerr("First time? Use your call-up number as both your username and password.");return}
-    pending=u;$("loginform").hidden=true;$("pwform").hidden=false;$("np").focus();return;
-  }
-  sha(u+"|"+p).then(function(h){if(h===rec.h){signedIn(u)}else{lerr("That password is not correct.")}});
+function signedIn(u){sset(SK,u);lerr("");$("loginform").reset();openDash()}
+async function doSignIn(){
+  lerr("");
+  var email=$("lu").value.trim(),password=$("lp").value;
+  if(!email||!password){lerr("Enter your email address and password.");return}
+  try{
+    var r=await requireSb().auth.signInWithPassword({email:email,password:password});
+    if(r.error)throw r.error;
+    var u=r.data.user;
+    sset(SK,u.id);
+    await syncProfile({email:u.email});
+    signedIn(u.id);
+  }catch(e){lerr(e.message||"Sign in failed. Check your details and try again.")}
+}
+$("loginform").addEventListener("submit",function(e){e.preventDefault();doSignIn()});
+$("signupbtn").addEventListener("click",async function(){
+  lerr("");
+  var email=$("lu").value.trim(),password=$("lp").value,callup=norm($("lcallup").value);
+  if(!email||!password||!callup){lerr("Enter email, password and NYSC call-up number.");return}
+  if(!CALLUP.test(callup)){lerr("Enter a valid NYSC call-up number.");return}
+  if(password.length<8){lerr("Use a password of at least 8 characters.");return}
+  try{
+    var r=await requireSb().auth.signUp({email:email,password:password,options:{data:{call_up_number:callup}}});
+    if(r.error)throw r.error;
+    if(r.data.user && r.data.session){
+      sset(SK,r.data.user.id);
+      await syncProfile({email:email,call_up_number:callup});
+      signedIn(r.data.user.id);
+    }else{
+      $("authhint").textContent="Account created. Check your email to confirm your address, then sign in.";
+      lerr("Registration successful. Email confirmation is required before sign-in.");
+    }
+  }catch(e){lerr(e.message||"Registration failed.")}
 });
-$("pwform").addEventListener("submit",function(e){
-  e.preventDefault();lerr("");
-  var a=$("np").value,b=$("np2").value;
-  if(a.length<6){lerr("Use at least 6 characters.");return}
-  if(norm(a)===pending){lerr("Choose a password different from your call-up number.");return}
-  if(a!==b){lerr("The two passwords do not match.");return}
-  sha(pending+"|"+a).then(function(h){var all=accts();all[pending]={h:h};sset(AK,JSON.stringify(all));var u=pending;pending="";signedIn(u)});
-});
-$("logout").addEventListener("click",function(){sdel(SK);$("loginform").hidden=false;$("pwform").hidden=true;lerr("");show("login")});
+$("logout").addEventListener("click",async function(){try{await requireSb().auth.signOut()}catch(e){}sdel(SK);lerr("");show("login")});
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-go]");if(t){e.preventDefault();go(t.getAttribute("data-go"))}});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.getAttribute&&e.target.getAttribute("data-go")&&e.target.tagName==="A"){go(e.target.getAttribute("data-go"))}});
 $("sbtn").addEventListener("click",function(){var a=$("side");a.hidden=!a.hidden;this.setAttribute("aria-expanded",String(!a.hidden))});
