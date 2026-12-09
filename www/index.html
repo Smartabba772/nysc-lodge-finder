@@ -546,11 +546,12 @@ async function loadProf(){
     var x=r.data||{};
     profileCache=x;
     var parts=(x.full_name||"").split(" ");
-    return {sur:parts[0]||"",first:parts.slice(1,2).join(""),mid:parts.slice(2).join(""),email:x.email||u.email,photo:x.passport_path||"",state:x.state||"",lga:x.lga||""};
+    return {sur:parts[0]||"",first:parts.slice(1,2).join(""),mid:parts.slice(2).join(""),email:x.email||u.email,callup:x.call_up_number||(u.user_metadata&&u.user_metadata.call_up_number)||"",photo:x.passport_path||"",state:x.state||"",lga:x.lga||""};
   }catch(e){pmsg(e.message||"Could not load your online profile.");return {}}
 }
 async function paintProf(){
   var p=await loadProf(),done=!!(p.email&&p.first&&p.sur),full=[p.sur,p.first,p.mid].filter(Boolean).join(" ");
+  $("dcall").textContent=p.callup||"Not added yet";
   $("psur").value=p.sur||"";$("pfirst").value=p.first||"";$("pmid").value=p.mid||"";$("pemail").value=p.email||"";$("pfile").value="";pmsg("");newPhoto=null;
   var photoUrl="";
   if(p.photo){var signed=await requireSb().storage.from("member-passports").createSignedUrl(p.photo,3600);if(!signed.error)photoUrl=signed.data.signedUrl;}
@@ -561,7 +562,7 @@ async function paintProf(){
   $("barl").textContent=p.email||"NYSC Lodge Finder";
   $("profile").hidden=done;$("profform").hidden=false;$("pcancel").hidden=true;$("pdel").hidden=true;
 }
-function editProfile(){var p=loadProf(),done=!!(p.photo&&p.email&&p.first&&p.sur);pmsg("");$("profile").hidden=false;$("profform").hidden=false;$("pcancel").hidden=!done;$("pdel").hidden=!done}
+async function editProfile(){var p=await loadProf(),done=!!(p.photo&&p.email&&p.first&&p.sur);pmsg("");$("profile").hidden=false;$("profform").hidden=false;$("pcancel").hidden=!done;$("pdel").hidden=!done}
 $("pcancel").addEventListener("click",paintProf);
 var delT=0;
 $("pdel").addEventListener("click",function(){
